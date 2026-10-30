@@ -28,6 +28,16 @@ function validateAnalysis(analysis) {
   for (const key of ['profile', 'fieldEvidence', 'fieldCandidates']) if (!isRecord(analysis[key])) throw invalid();
   if (analysis.requiredFields.some(key => !FIELD_KEYS.includes(key))) throw invalid();
   if (analysis.requirements.some(item => !isRecord(item) || !Array.isArray(item.evidence) || item.evidence.some(evidence => !isEvidence(evidence)) || !Array.isArray(item.matchedDocuments) || item.matchedDocuments.some(doc => !isRecord(doc)))) throw invalid();
+  for (const requirement of analysis.requirements) {
+    if (requirement.contentStatus === undefined) continue; // Legacy snapshots are restored for reanalysis.
+    if (!['pass', 'fail', 'review', 'missing'].includes(requirement.contentStatus) || typeof requirement.contentRevision !== 'string' || !Array.isArray(requirement.contentChecks) || !Array.isArray(requirement.candidateAudits)) throw invalid();
+    const checks = [...requirement.contentChecks];
+    for (const candidate of requirement.candidateAudits) {
+      if (!isRecord(candidate) || typeof candidate.documentName !== 'string' || !['pass', 'fail', 'review'].includes(candidate.status) || !Array.isArray(candidate.checks)) throw invalid();
+      checks.push(...candidate.checks);
+    }
+    if (checks.some(check => !isRecord(check) || typeof check.label !== 'string' || typeof check.detail !== 'string' || !['pass', 'fail', 'review'].includes(check.status) || !Array.isArray(check.evidence) || check.evidence.some(evidence => !isEvidence(evidence)))) throw invalid();
+  }
   if (analysis.findings.some(item => !isRecord(item) || (item.evidence !== undefined && (!Array.isArray(item.evidence) || item.evidence.some(evidence => !isEvidence(evidence)))))) throw invalid();
   if (analysis.conflicts.some(item => !isRecord(item) || !Array.isArray(item.values))) throw invalid();
   for (const key of ['evidence', 'modelEvidence', 'modelSuggestions']) if (analysis[key] !== undefined && !Array.isArray(analysis[key])) throw invalid();
@@ -61,6 +71,11 @@ export function sanitizeSnapshot(input) {
     snapshot.draft.manualOverrides ??= [];
     if (!Array.isArray(snapshot.draft.manualOverrides) || snapshot.draft.manualOverrides.some(key => !FIELD_KEYS.includes(key))) throw invalid();
     if (snapshot.draft.pendingConfirmations !== undefined && (!Array.isArray(snapshot.draft.pendingConfirmations) || snapshot.draft.pendingConfirmations.some(key => !FIELD_KEYS.includes(key)))) throw invalid();
+    snapshot.draft.materialReviews ??= {};
+    snapshot.draft.materialReviewNotes ??= {};
+    if (!isRecord(snapshot.draft.materialReviews) || !isRecord(snapshot.draft.materialReviewNotes)) throw invalid();
+    if (Object.values(snapshot.draft.materialReviews).some(review => !isRecord(review) || typeof review.contentRevision !== 'string' || typeof review.note !== 'string' || review.note.length > 2000 || typeof review.confirmedAt !== 'string' || !Number.isFinite(Date.parse(review.confirmedAt)))) throw invalid();
+    if (Object.values(snapshot.draft.materialReviewNotes).some(note => typeof note !== 'string' || note.length > 2000)) throw invalid();
     for (const key of FIELD_KEYS) snapshot.draft.fields[key] = String(snapshot.draft.fields[key] ?? '');
   }
   snapshot.sample = snapshot.sample === true;

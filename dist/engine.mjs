@@ -1,4 +1,6 @@
 /** Deterministic evidence parser. It does not claim to perform model inference. */
+import { auditRequirements, contentIdentityCandidates } from './content-audit.mjs';
+export const CONTENT_AUDIT_VERSION = '0.6';
 export const SAMPLE_GOAL = '根据竞赛通知核对报名材料，生成可核验的报名草稿。';
 export const SAMPLE_NOTICE = `2027校园AI应用挑战赛报名通知（虚构演示）
 本通知及相关人员、学校、联系方式均为演示数据。
@@ -42,6 +44,44 @@ function normalizeValue(key, value) {
 }
 
 export const normalizeFieldValue = normalizeValue;
+
+function sourceRevision(notice, documents) {
+  const text = JSON.stringify([notice, documents.map(({ id, name, text }) => [id, name, text])]);
+  let first = 2166136261, second = 2654435769;
+  for (let index = 0; index < text.length; index++) {
+    first = Math.imul(first ^ text.charCodeAt(index), 16777619) >>> 0;
+    second = Math.imul(second ^ text.charCodeAt(index), 2246822519) >>> 0;
+  }
+  // A change detector for review invalidation, not a signature or authenticity claim.
+  return `${first.toString(16)}-${second.toString(16)}`;
+}
+
+export function withContentAudit(analysis, { notice, documents, now = new Date() }) {
+  const revision = sourceRevision(notice, documents);
+  analysis.requirements = auditRequirements({ requirements: analysis.requirements, documents, fieldCandidates: analysis.fieldCandidates, requiredFields: analysis.requiredFields, notice, now })
+    .map(requirement => ({ ...requirement, contentRevision: `${CONTENT_AUDIT_VERSION}:${revision}:${requirement.id}` }));
+  analysis.auditVersion = CONTENT_AUDIT_VERSION;
+  analysis.findings = analysis.findings.filter(finding => finding.type !== 'material-content' && !(finding.type === 'material' && analysis.requirements.find(item => item.id === finding.requirementId)?.status === 'ready'));
+  for (const requirement of analysis.requirements) {
+    if (!['fail', 'review'].includes(requirement.contentStatus)) continue;
+    const checks = (requirement.contentChecks || []).filter(check => check.status !== 'pass');
+    analysis.findings.push({ id: `content-${requirement.id}`, type: 'material-content', requirementId: requirement.id, severity: requirement.contentStatus === 'fail' ? 'error' : 'warning', title: `${requirement.label}${requirement.contentStatus === 'fail' ? '内容不符合' : '需人工复核'}`, detail: checks.slice(0, 3).map(check => `${check.label}：${check.detail}`).join('；'), evidence: checks.flatMap(check => check.evidence || []) });
+  }
+  const seen = new Set();
+  analysis.evidence = [...analysis.evidence, ...analysis.requirements.flatMap(item => (item.contentChecks || []).flatMap(check => check.evidence || []))].filter(reference => {
+    const key = JSON.stringify([reference.source, reference.line, reference.quote]);
+    if (seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+  analysis.auditSummary = Object.fromEntries(['pass', 'fail', 'review', 'missing'].map(status => [status, analysis.requirements.filter(item => item.contentStatus === status).length]));
+  analysis.summary = !analysis.validInput ? '请先提供通知原文。' : `识别 ${analysis.requirements.length} 项材料要求、${analysis.evidence.length} 条证据；内容通过 ${analysis.auditSummary.pass} 项，不符合 ${analysis.auditSummary.fail} 项，待复核 ${analysis.auditSummary.review} 项，缺少 ${analysis.auditSummary.missing} 项。`;
+  return analysis;
+}
+
+export function hasMaterialReview(draft, requirement) {
+  const review = draft?.materialReviews?.[requirement.id];
+  return requirement.contentStatus === 'review' && !!requirement.contentRevision && review?.contentRevision === requirement.contentRevision && typeof review.note === 'string' && review.note.trim().length >= 4 && typeof review.confirmedAt === 'string' && Number.isFinite(Date.parse(review.confirmedAt));
+}
 const aliasPattern = alias => /\p{Script=Han}/u.test(alias) ? Array.from(alias).map(escapeRegExp).join('\\s*') : escapeRegExp(alias);
 
 function phoneFormat(value) {
@@ -89,6 +129,7 @@ function extractFields(documents) {
       }
     } catch { /* Ordinary text is expected. */ }
   }
+  for (const [key, values] of Object.entries(contentIdentityCandidates(documents))) for (const item of values) add(key, item.value, item.evidence);
   for (const key of FIELD_KEYS) {
     const seen = new Set();
     candidates[key] = candidates[key].filter(item => {
@@ -188,7 +229,7 @@ export function analyzeCase({ notice = '', documents = [], goal = '', now = new 
   if (notice && !requirements.length) addFinding('warning', '未提取到材料清单', '请检查通知是否包含“材料要求”与具体材料名称，或人工核对要求。');
   const evidence = [...requirements.flatMap(item => item.evidence), ...Object.values(fieldEvidence).flat(), ...(deadline.evidence ? [deadline.evidence] : [])];
   const errors = findings.filter(item => item.severity === 'error').length;
-  return {
+  const analysis = {
     title: notice.split(/\r?\n/).find(line => line.trim() && !/^\[第\s*\d+\s*页\]$/.test(line.trim()))?.replace(/^#+\s*/, '').slice(0, 100) || '尚未命名的办事任务',
     goal, deadline: deadline.value, deadlineISO: deadline.iso || '', deadlineExpired: deadline.expired, validInput: !!notice,
     requirements, profile, fieldEvidence, fieldCandidates, conflicts, requiredFields, findings,
@@ -200,6 +241,7 @@ export function analyzeCase({ notice = '', documents = [], goal = '', now = new 
     ], evidence, engine: 'rules', analyzedAt: nowDate.toISOString(), documents: documents.map(({ id, name }) => ({ id, name })),
     summary: !notice ? '请先提供通知原文。' : `识别 ${requirements.length} 项材料要求、${evidence.length} 条证据；发现 ${errors} 项待解决问题。`,
   };
+  return withContentAudit(analysis, { notice, documents, now: nowDate });
 }
 
 export function buildDraft(analysis, overrides = {}) {
@@ -209,6 +251,8 @@ export function buildDraft(analysis, overrides = {}) {
     title: analysis.title,
     fields: { ...analysis.profile, ...Object.fromEntries(manualOverrides.map(key => [key, normalizeValue(key, overrides[key])])) },
     manualOverrides,
+    materialReviews: {},
+    materialReviewNotes: {},
     attachments: analysis.requirements.map(requirement => ({ id: requirement.id, name: requirement.label, status: requirement.status, documents: requirement.matchedDocuments.map(document => document.name) })),
     createdAt: new Date().toISOString(), sourceEngine: analysis.engine,
   };
@@ -226,11 +270,14 @@ export function verifyDraft(draft, analysis, { now = new Date() } = {}) {
   for (const key of analysis.requiredFields) add(`field-${key}`, `${FIELDS[key].label}必填检查`, isEmpty(fields[key]) ? 'fail' : 'pass', isEmpty(fields[key]) ? '尚未填写。' : '已填写。');
   for (const key of FIELD_KEYS) {
     if (pendingConfirmations.has(key)) add(`manual-confirmation-${key}`, `${FIELDS[key].label}人工修正确认`, 'fail', '来源材料已变化，请重新确认保留的人工修正。');
-    if (isEmpty(fields[key])) continue;
-    const value = normalizeValue(key, fields[key]);
     const candidates = unique((analysis.fieldCandidates[key] || []).map(candidate => candidate.value));
     const conflict = candidates.length > 1;
-    if (conflict && !overrides.has(key)) add(`conflict-${key}`, `${FIELDS[key].label}冲突处理`, 'fail', '材料存在多个不同值，必须人工确认最终值。');
+    const criticalConflict = conflict && ['name', 'studentId', 'school'].includes(key);
+    if (criticalConflict) add(`identity-${key}`, `${FIELDS[key].label}跨材料一致性`, 'fail', '身份来源材料存在冲突；修改或清空草稿不能代替修正来源，请核对材料或校正识别文字后重新分析。');
+    if (isEmpty(fields[key])) continue;
+    const value = normalizeValue(key, fields[key]);
+    if (criticalConflict) { /* The source conflict already blocks this draft. */ }
+    else if (conflict && !overrides.has(key)) add(`conflict-${key}`, `${FIELDS[key].label}冲突处理`, 'fail', '材料存在多个不同值，必须人工确认最终值。');
     else if (overrides.has(key)) add(`source-${key}`, `${FIELDS[key].label}来源核对`, 'warning', candidates.includes(value) ? '人工确认了材料中已有的值。' : '人工补充或修改的值，请自行核实；已明确记录人工来源。');
     else add(`source-${key}`, `${FIELDS[key].label}来源核对`, candidates.includes(value) ? 'pass' : 'fail', candidates.includes(value) ? '与材料原文一致。' : '值与材料不一致且没有记录人工修改。');
     if (key === 'email') add('format-email', '邮箱格式', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ? 'pass' : 'fail', '应为完整的电子邮箱地址。');
@@ -240,6 +287,12 @@ export function verifyDraft(draft, analysis, { now = new Date() } = {}) {
     const attachment = (draft.attachments || []).find(item => item.id === requirement.id || item.name === requirement.label);
     const complete = requirement.status === 'ready' && attachment?.status === 'ready';
     add(`attachment-${requirement.id}`, `${requirement.label}材料检查`, complete ? 'pass' : 'fail', complete ? `已找到：${requirement.matchedDocuments.map(item => item.name).join('、')}` : '缺少原始材料，请上传后重新分析；修改草稿标记不能代替文件。');
+    const content = requirement.contentStatus;
+    const reviewed = hasMaterialReview(draft, requirement);
+    add(`content-${requirement.id}`, `${requirement.label}内容核验`, content === 'pass' ? 'pass' : reviewed ? 'warning' : 'fail', content === 'pass' ? '已按识别文字核对材料正文及明确要求；不代表鉴定原件真实性。' : reviewed ? `已记录人工复核：${draft.materialReviews[requirement.id].note}` : content === 'review' ? '需在随附材料中对照原件填写复核说明；未复核不能导出为已核验。' : content === 'fail' ? '材料正文或身份一致性不符合要求；请修正来源后重新分析，人工确认不能覆盖此问题。' : content === 'missing' ? '缺少对应材料，无法核验正文。' : '这是旧版分析，请重新分析以执行 v0.6 内容核验。');
+    for (const check of requirement.contentChecks || []) {
+      if (check.validUntil && Number.isFinite(Date.parse(check.validUntil)) && Date.parse(check.validUntil) < nowDate.getTime()) add(`expiry-${requirement.id}-${check.id}`, `${requirement.label}有效期`, 'fail', '材料有效期截至本次核验已过，请提供有效材料后重新分析。');
+    }
   }
   const deadlineTime = analysis.deadlineISO ? new Date(analysis.deadlineISO).getTime() : NaN;
   if (Number.isFinite(deadlineTime)) {
@@ -251,5 +304,5 @@ export function verifyDraft(draft, analysis, { now = new Date() } = {}) {
   if (!analysis.requirements.length) add('material-list', '材料清单检查', 'warning', '没有自动识别到材料清单，需人工核对原文。');
   const failures = checks.filter(check => check.status === 'fail').length;
   const warnings = checks.filter(check => check.status === 'warning').length;
-  return { passed: failures === 0, checks, summary: failures ? `${failures} 项检查未通过，请修正后重新核验。` : `自动检查通过${warnings ? `，仍有 ${warnings} 项需要人工确认` : ''}。此结果不代表正式报名成功。` };
+  return { passed: failures === 0, checks, summary: failures ? `${failures} 项检查未通过，请修正后重新核验。` : `当前检查通过${warnings ? `，另有 ${warnings} 项人工处理记录或核对提示` : ''}。此结果不代表正式报名成功。` };
 }

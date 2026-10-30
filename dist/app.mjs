@@ -1,4 +1,4 @@
-import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, SAMPLE_GOAL, analyzeCase, buildDraft, verifyDraft } from './engine.mjs';
+import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, SAMPLE_GOAL, analyzeCase, buildDraft, verifyDraft, hasMaterialReview, CONTENT_AUDIT_VERSION } from './engine.mjs';
 import { reconcileDraft } from './workspace-flow.mjs';
 import { saveWorkspace, loadWorkspace, clearWorkspace } from './workspace-store.mjs';
 import { appendMaterials, MATERIAL_LIMIT } from './material-collection.mjs';
@@ -70,9 +70,15 @@ function renderStats() {
   const findings = state.analysis?.findings?.filter((f) => f.severity !== 'info') || [];
   $('#issueStat').textContent = state.analysis ? String(findings.length).padStart(2, '0') : '—';
   $('#issueNote').textContent = state.dirty ? '材料已更新，等待重新分析' : state.analysis ? `${findings.filter((f) => f.severity === 'error').length} 项需处理，${findings.filter((f) => f.severity === 'warning').length} 项需确认` : '分析后生成检查结果';
-  const done = state.analysis && !state.dirty ? 2 + (state.draft ? 1 : 0) + (state.verification?.passed ? 1 : 0) : 0;
+  const done = state.analysis && !state.dirty ? 1 + (pendingContentIssues() === 0 ? 1 : 0) + (state.draft ? 1 : 0) + (state.verification?.passed ? 1 : 0) : 0;
   $('#stepStat').innerHTML = `${String(done).padStart(2, '0')} <small>/ 04</small>`;
   $('#stepNote').textContent = state.verification?.passed && !state.dirty ? '草稿已通过当前规则核验' : '完成条件逐项核对';
+}
+function pendingContentIssues() {
+  if (!state.analysis) return 0;
+  const sourceErrors = state.analysis.findings.filter(f => f.severity === 'error' && !['material-content', 'material'].includes(f.type)).length;
+  const materials = state.analysis.requirements.filter(r => r.contentStatus !== 'pass' && !hasMaterialReview(state.draft, r)).length;
+  return sourceErrors + materials;
 }
 function renderDocuments() {
   $('#documentCount').textContent = state.documents.length;
@@ -84,7 +90,7 @@ function renderProgress() {
   const done = state.analysis && !state.dirty;
   const steps = [
     ['理解通知与提取要求', '定位原文与材料清单', done ? 'done' : 'pending'],
-    ['核对材料与信息', done ? `${state.analysis.findings.filter((f) => f.severity === 'error').length} 项问题待处理` : '检查缺项、格式与冲突', done ? 'done' : 'pending'],
+    ['核对材料与信息', done ? `${pendingContentIssues()} 项问题或材料复核待处理` : '检查缺项、格式与冲突', done && pendingContentIssues() === 0 ? 'done' : 'pending'],
     ['生成报名草稿', '将已有信息写入演示表单', done && state.draft ? 'done' : 'pending'],
     ['填写并校验结果', state.verification?.passed ? '当前规则核验通过' : '检查字段、来源与材料', done && state.verification?.passed ? 'done' : 'pending'],
   ];
@@ -95,25 +101,35 @@ function evidenceButton(evidence, label = '查看原文') {
   const index = state.evidence.push(evidence) - 1;
   return `<button class="evidence-link" data-evidence="${index}" ${state.dirty ? 'disabled title="材料已修改，请重新分析后定位依据"' : ''}>${escape(label)} ${icon('arrow-up-right')}</button>`;
 }
+const auditLabels = { pass: '内容核验通过', fail: '内容不符合', review: '需人工复核', missing: '缺少文件' };
+function renderRequirementAudit(requirement, form = false) {
+  const status = requirement.contentStatus || 'review';
+  const reviewed = form && hasMaterialReview(state.draft, requirement);
+  const checks = requirement.contentChecks || [];
+  const candidates = requirement.candidateAudits || [];
+  return `<article class="content-audit"><div class="audit-summary"><div><strong>${escape(requirement.label)}</strong><p class="muted">${requirement.status === 'ready' ? `文件已找到 · ${requirement.matchedDocuments.length} 份` : '尚未找到对应文件'}</p></div><span class="content-status ${status}">${reviewed ? '已记录人工复核' : auditLabels[status]}</span></div>${candidates.map(candidate => `<div class="audit-candidate"><span>${escape(candidate.documentName)}</span><span class="content-status ${escape(candidate.status)}">${auditLabels[candidate.status] || '需复核'}</span></div>`).join('')}<details ${status !== 'pass' ? 'open' : ''}><summary>查看 ${checks.length} 项内容检查与依据</summary>${checks.length ? checks.map(check => `<div class="audit-check ${escape(check.status)}"><strong>${escape(check.label)}</strong><p>${escape(check.detail)}</p><div>${(check.evidence || []).map(reference => evidenceButton(reference, reference.source)).join(' ')}</div></div>`).join('') : '<p class="muted">当前分析没有内容核验记录，请重新分析。</p>'}</details>${form && status === 'review' ? `<div class="audit-actions"><label for="material-note-${escape(requirement.id)}">人工复核说明</label><textarea class="input" id="material-note-${escape(requirement.id)}" maxlength="2000" rows="2" placeholder="对照原件核实了什么，依据在哪里？至少填写4个字符。" ${state.dirty ? 'disabled' : ''}>${escape(state.draft.materialReviews?.[requirement.id]?.note || state.draft.materialReviewNotes?.[requirement.id] || '')}</textarea><button type="button" class="button secondary small" data-review-material="${escape(requirement.id)}" ${state.dirty || reviewed ? 'disabled' : ''}>${reviewed ? '已记录本次人工复核' : '确认已对照原件复核'}</button><small>来源修改并重新分析后，需再次复核；此操作不能覆盖“不符合”或身份冲突。</small></div>` : form && status === 'fail' ? '<p class="recognition-warning">请回工作台核对或修正来源材料后重新分析。修改草稿字段不能消除此问题。</p>' : ''}</article>`;
+}
 function renderAnalysis() {
   const a = state.analysis; if (!a) return;
   state.evidence = [];
-  const reqs = a.requirements.map((r) => `<div class="requirement-row"><span class="requirement-icon ${r.status}">${icon(r.status === 'ready' ? 'check-circle' : 'alert')}</span><div class="requirement-copy"><strong>${escape(r.label)}</strong><small>${r.status === 'ready' ? `${r.matchedDocuments?.length || 1} 份对应文本，内容待人工确认` : '当前材料中未找到对应文件'}</small></div>${evidenceButton(r.evidence?.[0], '依据')}<span class="status-badge ${r.status}">${({ ready: '已找到', missing: '缺失', conflict: '有冲突' })[r.status] || '待确认'}</span></div>`).join('');
+  const reqs = a.requirements.map(requirement => renderRequirementAudit(requirement)).join('');
   const findings = a.findings.map((f) => `<div class="finding ${escape(f.severity)}"><span class="finding-icon">${icon(f.severity === 'error' ? 'alert' : 'info')}</span><div class="finding-body"><strong>${escape(f.title)}</strong><p>${escape(f.detail)}</p><div>${(f.evidence || []).slice(0, 3).map((e) => evidenceButton(e, e.source)).join(' ')}</div></div></div>`).join('');
   $('#analysisResult').innerHTML = `<div class="analysis-summary"><span>${icon('sparkles')}</span><div><strong>${escape(a.title)}</strong><p>${escape(a.summary)}</p></div></div>${a.deadline ? `<div class="notice-meta"><span class="muted">截止时间（北京时间）</span><span class="status-badge ${a.deadlineExpired ? 'missing' : 'ready'}">${escape(a.deadline)}</span></div>` : ''}<div class="requirement-list">${reqs || '<p class="muted">未识别到明确材料清单，请人工核对原文。</p>'}</div>${findings ? `<div class="section-divider"></div><div class="finding-list">${findings}</div>` : '<div class="finding info"><span class="finding-icon">' + icon('check-circle') + '</span><div class="finding-body"><strong>当前规则未发现问题</strong><p>请继续生成草稿，核对字段和材料内容。</p></div></div>'}${a.modelSuggestions?.length ? `<div class="section-divider"></div><h3>模型辅助建议 · 待人工核对</h3><ul>${a.modelSuggestions.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>` : ''}${a.modelWarning ? `<p class="engine-note">${escape(a.modelWarning)}</p>` : ''}`;
   $('#analysisFooter').hidden = false; $('#createDraft').disabled = !a.validInput || state.dirty;
-  $('#analysisSubtitle').textContent = state.dirty ? '材料已更新，旧结果仅供参考；重新分析后可查看最新依据。' : '点击依据，定位通知或材料中的原文。';
+  $('#analysisSubtitle').textContent = state.dirty ? '材料已更新，旧结果仅供参考；重新分析后可查看最新内容核验。' : '文件已找到和内容核验分开展示；点击依据定位原文。';
   const guidance = document.createElement('div'); guidance.className = 'next-actions';
   const missing = a.requirements.filter((item) => item.status !== 'ready');
+  const contentIssues = a.requirements.filter(item => ['fail', 'review'].includes(item.contentStatus));
   guidance.innerHTML = state.dirty ? `<strong>下一步：重新分析最新材料</strong><p>旧依据已暂停定位，避免指向修改后的不同内容。</p><button class="button secondary small" data-run-analysis>重新分析</button>` : `<strong>下一步：${missing.length ? `补齐 ${missing.length} 项材料` : a.conflicts?.length ? '确认信息冲突' : '生成并核对草稿'}</strong><p>${missing.length ? missing.map((item) => escape(item.label)).join('、') + ' 尚未找到；已有的手动填写会在重新分析后保留。' : '草稿可以手动修改；核验后导出材料包。'}</p><div class="heading-actions">${missing.length ? `<button class="button secondary small" data-focus-materials>添加缺失材料</button>${state.sample && !state.documents.some((d) => d.id === 'sample-proof') ? '<button class="button ghost small" data-complete-sample>补齐示例证明</button>' : ''}` : ''}<button class="button primary small" data-create-draft>${a.conflicts?.length ? '到草稿处理冲突' : state.draft ? '继续填写草稿' : '生成报名草稿'}</button></div>`;
   $('#analysisResult').prepend(guidance);
+  if (!state.dirty && !missing.length && contentIssues.length) { guidance.querySelector('strong').textContent = `下一步：处理 ${contentIssues.length} 项内容核验问题`; guidance.querySelector('p').textContent = '不符合项需修正来源；待复核项可在草稿的随附材料中填写人工复核说明。'; }
   $('#resultEngine').textContent = a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理 + 规则核验' : '规则检查 + 模型建议') : '规则解析 · 未调用大模型';
   $('#engineBadge').innerHTML = `<span class="status-dot"></span>${state.dirty ? '材料已改 · 等待重分析' : a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理' : '模型辅助解析') : '规则解析'}`;
   const modelEvidence = a.modelEvidence || [];
   if (a.modelSummary || a.modelSuggestions?.length) {
     const extra = document.createElement('div'); extra.className = 'model-result';
     const usage = a.modelUsage || a.usage;
-    extra.innerHTML = `${a.modelSummary ? `<p><strong>模型理解摘要</strong></p><p>${escape(a.modelSummary)}</p>` : ''}${modelEvidence.length ? `<div class="model-evidence">${modelEvidence.map((e) => evidenceButton(e, `${e.source} · 模型依据`)).join(' ')}</div>` : ''}${usage ? `<small class="muted">本次模型用量：${escape(usage.total_tokens ?? usage.totalTokens ?? '由服务商计量')} tokens</small>` : ''}`;
+    extra.innerHTML = `${a.modelSummary ? `<p><strong>模型辅助核对摘要</strong></p><p>${escape(a.modelSummary)}</p>` : ''}${modelEvidence.length ? `<div class="model-evidence">${modelEvidence.map((e) => evidenceButton(e, `${e.source} · 模型依据`)).join(' ')}</div>` : ''}${usage ? `<small class="muted">本次模型用量：${escape(usage.total_tokens ?? usage.totalTokens ?? '由服务商计量')} tokens</small>` : ''}`;
     $('#analysisResult').append(extra);
   }
   $('#evidenceCount').textContent = a.evidence.length + modelEvidence.length;
@@ -124,6 +140,7 @@ async function runAnalysis() {
   if (state.busy || state.recognitionController) { toast('请等待当前任务完成，或取消材料识别。'); return; }
   if (!$('#notice').value.trim()) { toast('请先粘贴或导入通知原文。'); $('#notice').focus(); return; }
   state.busy = true; state.analysisController = new AbortController(); $('#cancelAnalysis').hidden = false; const button = $('#analysisButton'); button.disabled = true; button.innerHTML = `${icon('refresh', 'spin')}<span>正在分析</span>`;
+  updateMaterialReviewControls();
   $('#analysisProgress').hidden = false;
   const started = Date.now();
   const updateWait = () => {
@@ -150,10 +167,10 @@ async function runAnalysis() {
     $('#caseBadge').textContent = state.sample ? '演示任务' : '当前任务';
     renderAnalysis(); renderForm();
     log('完成材料分析', `${state.analysis.requirements.length} 项材料要求，${state.analysis.evidence.length} 条证据；${state.analysis.engine === 'hybrid' ? (state.analysis.provider === 'ollama' ? '本地千问真实推理' : '模型辅助') : '规则解析'}。`);
-    toast(previousDraft ? `分析完成，已保留人工填写${state.draft.pendingConfirmations.length ? '；来源变化的字段需重新确认' : ''}。` : '分析完成，请按“下一步”处理材料或生成草稿。');
+    toast(previousDraft ? `分析完成，已保留人工填写字段；材料复核需按新结果确认${state.draft.pendingConfirmations.length ? '，来源变化的字段也需确认' : ''}。` : '分析完成，请按“下一步”处理材料或生成草稿。');
     focusSection('#analysisTitle');
   } catch (error) { const cancelled = state.analysisController?.signal.aborted; toast(cancelled ? '已取消等待，未采用未完成的推理结果。' : `分析失败：${error.message}`); log(cancelled ? '取消分析等待' : '分析失败', cancelled ? '后台本地模型可能仍在结束当前任务。' : error.message); }
-  finally { clearInterval(waitTimer); $('#analysisProgress').hidden = true; state.analysisController = null; $('#cancelAnalysis').hidden = true; state.busy = false; button.disabled = false; button.innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`; }
+  finally { clearInterval(waitTimer); $('#analysisProgress').hidden = true; state.analysisController = null; $('#cancelAnalysis').hidden = true; state.busy = false; updateMaterialReviewControls(); button.disabled = false; button.innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`; }
 }
 function focusSection(selector) { const node = $(selector); if (!node) return; node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 function snapshotTask() {
@@ -163,11 +180,12 @@ function snapshotTask() {
 function applyTask(task) {
   const snapshot = task.snapshot;
   Object.assign(state, { documents: snapshot.documents || [], noticeMaterial: snapshot.noticeMaterial || null, analysis: snapshot.analysis || null, draft: snapshot.draft || null, sample: !!snapshot.sample, dirty: !!snapshot.dirty, logs: snapshot.logs || [], verification: null, originalFiles: new Map(task.originals || []), revision: state.revision + 1 });
+  if (state.analysis && state.analysis.auditVersion !== CONTENT_AUDIT_VERSION) state.dirty = true;
   for (const material of state.documents) material.originalMissing = ['pdf', 'image'].includes(material.kind) && !state.originalFiles.has(material.id);
   $('#notice').value = snapshot.notice || ''; $('#goal').value = snapshot.goal || '';
   $('#analysisFooter').hidden = !state.analysis;
   $('#analysisResult').innerHTML = '<div class="empty-state"><div class="empty-icon">' + icon('scan') + '</div><h3>准备好通知与材料，开始分析</h3><p>先导入通知，再添加自己的材料；也可以运行虚构示例。</p></div>';
-  $('#analysisSubtitle').textContent = '分析后，每一项要求都能追溯到原文。';
+  $('#analysisSubtitle').textContent = '分析后，文件状态、内容检查与每一项依据分别展示。';
   $('#caseBadge').textContent = state.sample ? '虚构演示任务' : '我的任务'; $('#caseBadge').className = 'status-badge pending';
   $('#evidenceCount').textContent = '0'; state.evidence = [];
   $('#analysisButton').innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`;
@@ -232,17 +250,26 @@ function renderForm() {
   $('#draftTitle').textContent = state.draft.title;
   $('#draftForm').innerHTML = Object.entries(labels).map(([key, label]) => {
     const conflicts = state.analysis?.conflicts?.find((c) => c.field === key);
+    const criticalConflict = conflicts && ['name', 'studentId', 'school'].includes(key);
     const required = state.analysis?.requiredFields?.includes(key);
     const pending = state.draft.pendingConfirmations?.includes(key);
-    return `<div class="field ${key === 'teamName' ? 'full' : ''}"><label for="draft-${key}">${label}${required ? ' <span class="required">*</span>' : ''}</label><span class="status-badge pending field-manual" data-manual="${key}" ${state.draft.manualOverrides?.includes(key) ? '' : 'hidden'}>人工确认</span><input id="draft-${key}" class="input ${conflicts || pending ? 'has-conflict' : ''}" aria-describedby="hint-${key}" name="${key}" type="${key === 'email' ? 'email' : 'text'}" ${key === 'phone' ? 'inputmode="tel"' : ''} maxlength="300" value="${escape(state.draft.fields[key])}" ${required ? 'required' : ''}><small class="field-hint" id="hint-${key}">${pending ? '已保留上次人工填写；材料来源发生变化，请重新确认。' : conflicts ? `材料存在多个值：${escape(conflicts.values.join(' / '))}。请确认最终使用的值。` : state.analysis?.fieldEvidence?.[key]?.[0] ? `来源：${escape(state.analysis.fieldEvidence[key][0].source)}` : '当前材料未提供，可人工补充'}</small>${conflicts || pending ? `<button type="button" class="evidence-link" data-confirm="${key}">确认使用当前${label}</button>` : ''}</div>`;
+    return `<div class="field ${key === 'teamName' ? 'full' : ''}"><label for="draft-${key}">${label}${required ? ' <span class="required">*</span>' : ''}</label><span class="status-badge pending field-manual" data-manual="${key}" ${state.draft.manualOverrides?.includes(key) ? '' : 'hidden'}>人工确认</span><input id="draft-${key}" class="input ${conflicts || pending ? 'has-conflict' : ''}" aria-describedby="hint-${key}" name="${key}" type="${key === 'email' ? 'email' : 'text'}" ${key === 'phone' ? 'inputmode="tel"' : ''} maxlength="300" value="${escape(state.draft.fields[key])}" ${required ? 'required' : ''}><small class="field-hint" id="hint-${key}">${criticalConflict ? `来源材料中的${label}存在矛盾，请更正原材料后重新分析；选择草稿值不能消除身份冲突。` : pending ? '已保留上次人工填写；材料来源发生变化，请重新确认。' : conflicts ? `材料存在多个值：${escape(conflicts.values.join(' / '))}。请确认最终使用的值。` : state.analysis?.fieldEvidence?.[key]?.[0] ? `来源：${escape(state.analysis.fieldEvidence[key][0].source)}` : '当前材料未提供，可人工补充'}</small>${!criticalConflict && (conflicts || pending) ? `<button type="button" class="evidence-link" data-confirm="${key}">确认使用当前${label}</button>` : ''}</div>`;
   }).join('');
   for (const key of Object.keys(labels)) updateFieldConfirmation(key);
-  $('#draftAttachments').innerHTML = (state.draft.attachments || []).map((a) => `<div class="requirement-row"><span class="requirement-icon ${a.status}">${icon(a.status === 'ready' ? 'check-circle' : 'alert')}</span><div class="requirement-copy"><strong>${escape(a.name)}</strong><small>${escape(a.documents.join('、') || '请回工作台添加材料后重新分析')}</small></div><span class="status-badge ${a.status}">${a.status === 'ready' ? '已找到' : '缺失'}</span></div>`).join('') || '<p class="muted">未提取到材料清单，需人工确认。</p>';
-  renderVerification();
+  $('#draftAttachments').innerHTML = state.analysis.requirements.map(requirement => renderRequirementAudit(requirement, true)).join('') || '<p class="muted">未提取到材料清单，需人工确认。</p>';
+  updateMaterialReviewControls(); renderVerification();
 }
 function collectDraft() {
   if (!state.draft) return;
   for (const [key, value] of new FormData($('#draftForm')).entries()) state.draft.fields[key] = value.trim();
+}
+function updateMaterialReviewControls() {
+  const busy = state.dirty || state.busy || !!state.recognitionController;
+  for (const requirement of state.analysis?.requirements || []) {
+    const input = $(`#material-note-${requirement.id}`), button = $(`[data-review-material="${requirement.id}"]`);
+    if (input) input.disabled = busy;
+    if (button) button.disabled = busy || hasMaterialReview(state.draft, requirement);
+  }
 }
 function updateFieldConfirmation(key) {
   const button = $(`[data-confirm="${key}"]`);
@@ -315,6 +342,7 @@ async function readFiles(files, isNotice = false) {
   const initialRevision = state.revision;
   const controller = new AbortController(), run = ++state.recognitionRun;
   state.recognitionController = controller; $('#cancelRecognition').disabled = false; $('#recognitionProgress').hidden = false;
+  updateMaterialReviewControls();
   focusSection('#recognitionProgress');
   $('#analysisButton').disabled = true; $('#loadSample').disabled = true;
   const failures = [], skipped = []; let count = 0;
@@ -347,7 +375,7 @@ async function readFiles(files, isNotice = false) {
     }
   } catch (error) { if (!controller.signal.aborted) failures.push({ name: '识别组件', message: error.message }); }
   finally {
-    if (run === state.recognitionRun) { state.recognitionController = null; $('#recognitionProgress').hidden = true; $('#analysisButton').disabled = state.busy; $('#loadSample').disabled = state.busy; }
+    if (run === state.recognitionRun) { state.recognitionController = null; updateMaterialReviewControls(); $('#recognitionProgress').hidden = true; $('#analysisButton').disabled = state.busy; $('#loadSample').disabled = state.busy; }
   }
   if (controller.signal.aborted) { log('取消材料识别', `保留已完成的${count}份材料；未完成文件没有加入。`); toast(`已取消识别，保留已完成的${count}份材料。`); }
   else if (failures.length) showInfo('材料导入结果', `<p>成功添加 ${count} 份${skipped.length ? `，跳过 ${skipped.length} 份重复文件` : ''}。以下 ${failures.length} 份未加入材料：</p><ul>${failures.map((f) => `<li><strong>${escape(f.name)}</strong>：${escape(f.message)}</li>`).join('')}</ul>${skipped.length ? `<p class="muted">重复文件：${skipped.map(escape).join('、')}，已保留原有材料，无需重复识别。</p>` : ''}<p class="muted">可以换用清晰图片、拆分PDF，或将内容粘贴为文本后重试。</p>`);
@@ -393,7 +421,7 @@ async function exportPackage() {
     const format = (value) => JSON.stringify(value, null, 2);
     const safe = (name) => name.replace(/[\\/:*?"<>|\x00-\x1F]/g, '_');
     const missingOriginals = documents.filter((doc) => ['pdf', 'image'].includes(doc.kind) && !originals.has(doc.id)).map((doc) => doc.name);
-    const entries = [ ['报名草稿.json', format(draft)], ['核验报告.json', format(verification)], ['证据索引.json', format([...(analysis.evidence || []), ...(analysis.modelEvidence || [])])], ['通知识别文本.txt', notice], ['材料清单.txt', `知行桥 · ${draft.title}\n${verification.passed ? '当前规则核验通过，仍需人工确认材料内容。' : '待处理草稿：核验未通过，请处理后再正式提交。'}\n\n${draft.attachments.map((a) => `${a.status === 'ready' ? '[已找到]' : '[缺失]'} ${a.name}: ${a.documents.join('、')}`).join('\n')}\n\n此包来自演示系统，未向外部报名网站提交。\n${missingOriginals.length ? '以下材料仅含识别文本，原件尚未恢复：' + missingOriginals.join('、') : '已包含本任务当前保存的上传原件。'}`] ];
+    const entries = [ ['报名草稿.json', format(draft)], ['核验报告.json', format(verification)], ['证据索引.json', format([...(analysis.evidence || []), ...(analysis.modelEvidence || [])])], ['内容核验报告.json', format({ auditVersion: analysis.auditVersion, summary: analysis.auditSummary, requirements: analysis.requirements, materialReviews: draft.materialReviews || {} })], ['通知识别文本.txt', notice], ['材料清单.txt', `知行桥 · ${draft.title}\n${verification.passed ? '当前规则核验通过，仍需人工确认材料内容。' : '待处理草稿：核验未通过，请处理后再正式提交。'}\n\n${draft.attachments.map((a) => `${a.status === 'ready' ? '[已找到]' : '[缺失]'} ${a.name}: ${a.documents.join('、')}`).join('\n')}\n\n此包来自演示系统，未向外部报名网站提交。\n${missingOriginals.length ? '以下材料仅含识别文本，原件尚未恢复：' + missingOriginals.join('、') : '已包含本任务当前保存的上传原件。'}`] ];
     const noticeFile = originals.get('notice');
     if (noticeFile) entries.push([`原始通知/${safe(noticeFile.name)}`, new Uint8Array(await noticeFile.arrayBuffer())]);
     for (const [index, doc] of documents.entries()) {
@@ -426,6 +454,20 @@ async function saveCurrentTask() {
 }
 
 document.addEventListener('click', (event) => {
+  const materialReview = event.target.closest('[data-review-material]');
+  if (materialReview) {
+    if (state.busy || state.recognitionController) { toast('正在处理材料，请等待完成后复核。'); return; }
+    if (state.dirty || !state.draft) { toast('请先重新分析最新材料。'); return; }
+    const requirement = state.analysis.requirements.find(item => item.id === materialReview.dataset.reviewMaterial);
+    if (!requirement || requirement.contentStatus !== 'review') { toast('此项不能通过人工复核覆盖，请修正来源。'); return; }
+    const note = $(`#material-note-${requirement.id}`).value.trim();
+    if (note.length < 4) { toast('请填写至少4个字符的复核说明。'); $(`#material-note-${requirement.id}`).focus(); return; }
+    collectDraft(); state.draft.materialReviews ||= {}; state.draft.materialReviewNotes ||= {};
+    state.draft.materialReviews[requirement.id] = { contentRevision: requirement.contentRevision, note, confirmedAt: new Date().toISOString() };
+    state.draft.materialReviewNotes[requirement.id] = note;
+    state.verification = null; changed(); renderForm(); renderStats(); renderProgress();
+    log('记录材料人工复核', `${requirement.label}：${note}`); toast('复核说明已记录，请重新核验草稿。');
+  }
   const reattach = event.target.closest('[data-reattach]'); if (reattach) { const material = state.documents.find((doc) => doc.id === reattach.dataset.reattach); if (material) showInfo('恢复这份材料的原件', `<p>请选回 <strong>${escape(material.originalName || material.name)}</strong> 的相同版本。恢复只补上原件，保留已校正文本；若内容已更新，请作为新材料上传并重新分析。</p><button class="button primary" data-select-original="${escape(material.id)}">选择相同版本原件</button>`); }
   const selectOriginal = event.target.closest('[data-select-original]'); if (selectOriginal) { restoreInput.dataset.material = selectOriginal.dataset.selectOriginal; $('#infoDialog').close(); restoreInput.click(); }
   if (event.target.closest('[data-run-analysis]')) runAnalysis();
@@ -466,6 +508,16 @@ $('#completeSample').addEventListener('click', () => addDocuments([{ id: 'sample
 $('#openEvidence').addEventListener('click', () => setView('evidence'));
 $('#createDraft').addEventListener('click', createApplicationDraft);
 $('#draftForm').addEventListener('input', (e) => { if (e.target.name) { collectDraft(); markManual(e.target.name); } });
+$('#draftAttachments').addEventListener('input', (event) => {
+  if (!event.target.id?.startsWith('material-note-') || !state.draft) return;
+  const id = event.target.id.slice('material-note-'.length);
+  state.draft.materialReviewNotes ||= {}; state.draft.materialReviews ||= {};
+  state.draft.materialReviewNotes[id] = event.target.value; delete state.draft.materialReviews[id];
+  const card = event.target.closest('.content-audit'), button = card.querySelector('[data-review-material]');
+  button.disabled = state.dirty; button.textContent = '确认已对照原件复核';
+  card.querySelector('.audit-summary .content-status').textContent = '需人工复核';
+  state.verification = null; changed(); renderVerification(); renderStats(); renderProgress();
+});
 $('#draftForm').addEventListener('submit', (e) => e.preventDefault());
 $('#verifyButton').addEventListener('click', verifyApplication);
 $('#exportPackage').addEventListener('click', exportPackage);
