@@ -1,0 +1,105 @@
+{
+  "version": "0.6.0",
+  "testedAt": "2026-10-30T02:38:11.972440+00:00",
+  "method": "实际浏览器UI验收；隔离端口4174，不覆盖4173既有用户任务。所有输入均为合成资料。",
+  "provider": "ollama",
+  "model": "qwen3.5:4b",
+  "checks": [
+    {
+      "name": "两页PDF通知导入",
+      "result": "pass",
+      "detail": "实际文件选择上传，PDF文字提取保留两页；后续修改通知文本仍保留原件。"
+    },
+    {
+      "name": "图片材料真实视觉转写",
+      "result": "pass",
+      "detail": "PNG上传由本地千问视觉识别，原件预览可见；另两份TXT材料成功导入。"
+    },
+    {
+      "name": "有身份字段的无关借阅记录冒充证明",
+      "result": "pass",
+      "detail": "文件已找到、内容不符合，草稿核验阻止，无人工复核放行按钮。"
+    },
+    {
+      "name": "跨文件学号冲突",
+      "result": "pass",
+      "detail": "证明和报名表学号不同；草稿改为其中一个值后仍核验失败，UI明确要求更正来源。"
+    },
+    {
+      "name": "技术方案占位内容",
+      "result": "pass",
+      "detail": "技术方案为待补充时拒绝通过；补齐正文重新分析后消除此问题。"
+    },
+    {
+      "name": "签章真实性复核边界",
+      "result": "pass",
+      "detail": "完整文字证明仍需明确人工复核，不自动宣称鉴真；备注确认后记录，不覆盖内容失败。"
+    },
+    {
+      "name": "编辑复核备注撤销旧确认",
+      "result": "pass",
+      "detail": "已确认按钮禁用；修改备注后重新出现确认入口。"
+    },
+    {
+      "name": "保存和刷新恢复",
+      "result": "pass",
+      "detail": "修改队名、复核说明与已确认状态恢复；原件仍可导出。"
+    },
+    {
+      "name": "重新分析清除旧材料复核",
+      "result": "pass",
+      "detail": "来源更正后旧复核备注/确认清空，人工修改队名保留；来源变化的学号重新确认。"
+    },
+    {
+      "name": "完整正向核验与真实下载",
+      "result": "pass",
+      "detail": "修复来源并完成必要复核后核验通过，通过浏览器下载16项ZIP材料包。"
+    }
+  ],
+  "export": {
+    "package": "C:\\Users\\Administrator\\Documents\\ChatGPT\\设计skill\\outputs\\zhixing-bridge-v0.6-browser-export.zip",
+    "checks": [
+      {
+        "name": "原始通知/报名通知_文字版.pdf",
+        "bytes": 3231,
+        "sha256": "7b3588712003706d13f47c336f0d16a58b5a1a4d04c2e94fbe406fd71d1151f7",
+        "originalPreserved": true
+      },
+      {
+        "name": "原始材料/01_在读证明_图片.png",
+        "bytes": 87759,
+        "sha256": "c666306087a5dfcf73f17d527e4a39079fb2c7253c3daf3fc9ca9e71709effba",
+        "originalPreserved": true
+      },
+      {
+        "name": "原始材料/02_报名表.txt",
+        "bytes": 231,
+        "sha256": "4ff79860d786dd514a3a450ca3e977b101c9d70c27cd3dee0137bf83d2a6f853",
+        "originalPreserved": true
+      },
+      {
+        "name": "原始材料/03_项目说明书.txt",
+        "bytes": 210,
+        "sha256": "e885992ab6b8e34049a2599eb5fd213c647132cb18c33b4b97f5ac56adddd800",
+        "originalPreserved": true
+      }
+    ],
+    "passed": true,
+    "entryCount": 16,
+    "draftEditPreserved": true,
+    "contentAuditIncluded": true,
+    "reviewNotePreserved": true,
+    "correctedTextPreserved": true,
+    "correctionProvenanceIncluded": true,
+    "verificationPassed": true
+  },
+  "passed": true,
+  "limitations": [
+    "基于识别或人工校正的文本，不鉴定图片原件、公章、签名或资格真伪。",
+    "浏览器场景为开发验收合成数据，不代表真实任务成功率。",
+    "此次对原图片增加肯定在读正文属于显式人工校正测试，导出保留原图与校正记录以供对照。"
+  ],
+  "finalRetestedAt": "2026-10-30T02:41:04.015056+00:00",
+  "finalModelSummary": "模型辅助核对摘要使用最终内容核验结论；浏览器实际hybrid调用827tokens，无虚构可选字段缺项。",
+  "finalExportRechecked": true
+}

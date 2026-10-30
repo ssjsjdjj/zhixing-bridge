@@ -1,0 +1,105 @@
+{
+  "startedAt": "2026-10-30T02:39:27.671Z",
+  "app": "http://127.0.0.1:4173",
+  "runtime": "http://127.0.0.1:11435",
+  "model": "qwen3.5:4b",
+  "visionModel": "qwen3.5:4b",
+  "baseSource": ".env",
+  "checks": [
+    {
+      "name": "本地应用与免Key模型配置",
+      "required": true,
+      "status": "pass",
+      "elapsedMs": 23,
+      "provider": "ollama",
+      "model": "qwen3.5:4b",
+      "visionConfigured": true,
+      "localAvailable": true,
+      "configSource": "server"
+    },
+    {
+      "name": "Ollama真实运行时与模型能力",
+      "required": true,
+      "status": "pass",
+      "elapsedMs": 8,
+      "version": "0.40.12",
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "details": {
+        "parent_model": "model.gguf",
+        "format": "gguf",
+        "family": "qwen35",
+        "families": [
+          "qwen35"
+        ],
+        "parameter_size": "4.2B",
+        "quantization_level": "Q4_K_M",
+        "runner": "llamacpp"
+      },
+      "activeBefore": [
+        {
+          "name": "qwen3.5:4b",
+          "size": 3145738484,
+          "size_vram": 3145738484
+        }
+      ]
+    },
+    {
+      "name": "真实千问材料分析与证据保留",
+      "required": true,
+      "status": "pass",
+      "elapsedMs": 1363,
+      "provider": "ollama",
+      "model": "qwen3.5:4b",
+      "modelUsage": {
+        "prompt_tokens": 936,
+        "completion_tokens": 59,
+        "total_tokens": 995
+      },
+      "modelLatencyMs": 1339,
+      "modelEvidenceCount": 3,
+      "summary": "识别 3 项材料要求、22 条证据；内容通过 2 项，不符合 0 项，待复核 0 项，缺少 1 项。 需处理：联系电话存在冲突；缺少在读证明。",
+      "ruleIssuesPreserved": true
+    },
+    {
+      "name": "真实千问视觉转写",
+      "required": true,
+      "status": "pass",
+      "elapsedMs": 1275,
+      "provider": "ollama",
+      "model": "qwen3.5:4b",
+      "recognizedText": "在读证明（虚构演示）\n\n姓名：林知远\n\n学号：2027000123\n\n学校：示例大学\n\n专业：计算机技术\n\n联系电话：13800000001\n\n电子邮箱：lin.zhiyuan@example.com\n\n此文件仅用于知行桥识别测试。",
+      "usage": [
+        {
+          "prompt_tokens": 1898,
+          "completion_tokens": 71,
+          "total_tokens": 1969
+        }
+      ],
+      "expectedFieldsPresent": true
+    },
+    {
+      "name": "实际模型驻留与GPU信息",
+      "required": true,
+      "status": "pass",
+      "elapsedMs": 1,
+      "active": [
+        {
+          "name": "qwen3.5:4b",
+          "model": "qwen3.5:4b",
+          "size": 3145738484,
+          "size_vram": 3145738484,
+          "context_length": 4096
+        }
+      ]
+    }
+  ],
+  "realInference": true,
+  "visionVerified": true,
+  "finishedAt": "2026-10-30T02:39:30.342Z",
+  "passed": true
+}

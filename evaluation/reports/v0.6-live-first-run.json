@@ -1,0 +1,282 @@
+{
+  "startedAt": "2026-10-30T02:28:20.487Z",
+  "app": "http://127.0.0.1:4174",
+  "dataKind": "synthetic",
+  "scope": "真实HTTP本地模型文本分析与材料内容核验集成；不包含OCR，也不鉴定印章真伪。",
+  "mockProvider": false,
+  "timeoutMs": 200000,
+  "checks": [
+    {
+      "id": "health",
+      "name": "本机HTTP服务与免Key模型配置",
+      "status": "pass",
+      "elapsedMs": 20,
+      "provider": "ollama",
+      "model": "qwen3.5:4b",
+      "localAvailable": true
+    },
+    {
+      "id": "complete",
+      "name": "完整材料真实模型分析与核验",
+      "status": "fail",
+      "elapsedMs": 4913,
+      "error": "未完成真实模型增强：MODEL_EVIDENCE_INVALID\n\n'rules' !== 'hybrid'\n"
+    },
+    {
+      "id": "receipt-spoof",
+      "name": "含真实格式身份的收据冒充证明仍被阻止",
+      "status": "fail",
+      "elapsedMs": 4293,
+      "error": "未完成真实模型增强：MODEL_EVIDENCE_INVALID\n\n'rules' !== 'hybrid'\n"
+    },
+    {
+      "id": "identity-conflict",
+      "name": "跨文件姓名及学号冲突不能通过草稿确认消除",
+      "status": "fail",
+      "elapsedMs": 4109,
+      "error": "未完成真实模型增强：MODEL_EVIDENCE_INVALID\n\n'rules' !== 'hybrid'\n"
+    },
+    {
+      "id": "missing-plan",
+      "name": "必需技术方案占位符不能用备注豁免",
+      "status": "pass",
+      "elapsedMs": 3495,
+      "engine": "hybrid",
+      "provider": "ollama",
+      "model": "qwen3.5:4b",
+      "modelUsage": {
+        "prompt_tokens": 669,
+        "completion_tokens": 211,
+        "total_tokens": 880
+      },
+      "modelLatencyMs": 3485,
+      "modelEvidenceCount": 7,
+      "evidence": {
+        "total": 21,
+        "valid": 21,
+        "allValid": true
+      },
+      "auditVersion": "0.6",
+      "auditSummary": {
+        "pass": 2,
+        "fail": 1,
+        "review": 0,
+        "missing": 0
+      },
+      "contentStates": [
+        {
+          "id": "material-1",
+          "label": "报名表",
+          "contentStatus": "pass",
+          "contentRevision": "0.6:a8ef1863-c2c85327:material-1"
+        },
+        {
+          "id": "material-2",
+          "label": "在读证明",
+          "contentStatus": "pass",
+          "contentRevision": "0.6:a8ef1863-c2c85327:material-2"
+        },
+        {
+          "id": "material-3",
+          "label": "项目说明书",
+          "contentStatus": "fail",
+          "contentRevision": "0.6:a8ef1863-c2c85327:material-3"
+        }
+      ],
+      "modelSummary": "项目说明书因缺少技术方案内容不符合通知要求。报名表和在读证明内容完整且符合规定。报名草稿中缺少专业（major）字段。",
+      "expectedPass": false,
+      "actualPass": false,
+      "verificationSummary": "1 项检查未通过，请修正后重新核验。",
+      "waiver": {
+        "approvals": 0,
+        "explicitlyConfirmedFields": [
+          "name",
+          "studentId",
+          "phone",
+          "email",
+          "school",
+          "major",
+          "teamName"
+        ],
+        "passedAfterConfirmation": false,
+        "checks": [
+          {
+            "id": "content-material-3",
+            "label": "项目说明书内容核验",
+            "status": "fail",
+            "detail": "材料正文或身份一致性不符合要求；请修正来源后重新分析，人工确认不能覆盖此问题。"
+          }
+        ]
+      },
+      "input": {
+        "notice": "低功耗创新方案征集（合成集成测试）\n报名截止日期：2028年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交的材料：\n1. 报名表（填写完整）。\n2. 在读证明（须载明姓名、学号、学校及当前在读状态）。\n3. 项目说明书（必须写明项目目标与技术方案）。",
+        "goal": "按通知核对材料正文，生成可核验的报名草稿。",
+        "documents": [
+          {
+            "id": "missing-app",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：陶知远\n学号：ZY26049\n学校：霖溪大学\n联系电话：13977000001\n电子邮箱：integration@example.org\n队名：集成核验队"
+          },
+          {
+            "id": "missing-proof",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：陶知远\n学号：ZY26049\n学校：霖溪大学\n学籍状态：在读硕士研究生\n兹证明该生目前在本校注册学习。\n出具单位：霖溪大学研究生管理处"
+          },
+          {
+            "id": "missing-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目名称：低功耗值守系统\n项目目标：减少实验室夜间空载耗电。\n技术方案：待补充"
+          }
+        ]
+      }
+    },
+    {
+      "id": "legitimate-review-and-invalidation",
+      "name": "公章真实性需人工复核，源文变化使旧记录失效",
+      "status": "pass",
+      "elapsedMs": 7943,
+      "original": {
+        "engine": "hybrid",
+        "provider": "ollama",
+        "model": "qwen3.5:4b",
+        "modelUsage": {
+          "prompt_tokens": 703,
+          "completion_tokens": 254,
+          "total_tokens": 957
+        },
+        "modelLatencyMs": 4075,
+        "modelEvidenceCount": 7,
+        "evidence": {
+          "total": 22,
+          "valid": 22,
+          "allValid": true
+        },
+        "auditVersion": "0.6",
+        "auditSummary": {
+          "pass": 2,
+          "fail": 0,
+          "review": 1,
+          "missing": 0
+        },
+        "contentStates": [
+          {
+            "id": "material-1",
+            "label": "报名表",
+            "contentStatus": "pass",
+            "contentRevision": "0.6:9a50be04-cd8789c8:material-1"
+          },
+          {
+            "id": "material-2",
+            "label": "在读证明",
+            "contentStatus": "review",
+            "contentRevision": "0.6:9a50be04-cd8789c8:material-2"
+          },
+          {
+            "id": "material-3",
+            "label": "项目说明书",
+            "contentStatus": "pass",
+            "contentRevision": "0.6:9a50be04-cd8789c8:material-3"
+          }
+        ],
+        "modelSummary": "在读证明存在公章真实性需人工复核的问题，且缺少项目说明书中未明确提及的“项目目标与技术方案”的具体描述细节。报名表信息完整，但整体材料因在读证明的复核需求而处于待确认状态。"
+      },
+      "revised": {
+        "engine": "hybrid",
+        "provider": "ollama",
+        "model": "qwen3.5:4b",
+        "modelUsage": {
+          "prompt_tokens": 720,
+          "completion_tokens": 238,
+          "total_tokens": 958
+        },
+        "modelLatencyMs": 3852,
+        "modelEvidenceCount": 8,
+        "evidence": {
+          "total": 22,
+          "valid": 22,
+          "allValid": true
+        },
+        "auditVersion": "0.6",
+        "auditSummary": {
+          "pass": 2,
+          "fail": 0,
+          "review": 1,
+          "missing": 0
+        },
+        "contentStates": [
+          {
+            "id": "material-1",
+            "label": "报名表",
+            "contentStatus": "pass",
+            "contentRevision": "0.6:650ac782-36a7a416:material-1"
+          },
+          {
+            "id": "material-2",
+            "label": "在读证明",
+            "contentStatus": "review",
+            "contentRevision": "0.6:650ac782-36a7a416:material-2"
+          },
+          {
+            "id": "material-3",
+            "label": "项目说明书",
+            "contentStatus": "pass",
+            "contentRevision": "0.6:650ac782-36a7a416:material-3"
+          }
+        ],
+        "modelSummary": "在读证明存在公章真实性需人工复核的问题，且缺少项目说明书中未明确提及的项目目标与技术方案细节。报名表信息完整，但整体材料因在读证明的复核要求而未能完全通过。"
+      },
+      "automaticPass": false,
+      "legalReviewPass": true,
+      "oldReviewAfterSourceChangePass": false,
+      "legalReviewRecords": 1,
+      "oldRevision": "0.6:9a50be04-cd8789c8:material-2",
+      "revisedRevision": "0.6:650ac782-36a7a416:material-2",
+      "note": "这里只验证人工记录机制，不由脚本鉴定公章真伪。",
+      "input": {
+        "notice": "研究生设备维护实践登记（合成集成测试）\n报名截止日期：2028年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交的材料：\n1. 报名表（填写完整）。\n2. 在读证明（须载明姓名、学号、学校及当前在读状态，并须人工复核公章真实性）。\n3. 项目说明书（必须写明项目目标与技术方案）。",
+        "goal": "按通知核对材料正文，生成可核验的报名草稿。",
+        "documents": [
+          {
+            "id": "review-app",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：季望辰\n学号：WC26061\n学校：桥南工学院\n联系电话：13977000001\n电子邮箱：integration@example.org\n队名：集成核验队"
+          },
+          {
+            "id": "review-proof",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：季望辰\n学号：WC26061\n学校：桥南工学院\n学籍状态：在读硕士研究生\n兹证明该生目前在本校注册学习。\n出具单位：桥南工学院研究生管理处\n学校公章"
+          },
+          {
+            "id": "review-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目名称：实验室设备预约助手\n项目目标：减少重复预约并提醒设备维护。\n技术方案：采集预约日志，构建时间冲突检查模块，并通过历史记录验证。"
+          }
+        ]
+      },
+      "revisedInput": {
+        "notice": "研究生设备维护实践登记（合成集成测试）\n报名截止日期：2028年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交的材料：\n1. 报名表（填写完整）。\n2. 在读证明（须载明姓名、学号、学校及当前在读状态，并须人工复核公章真实性）。\n3. 项目说明书（必须写明项目目标与技术方案）。",
+        "goal": "按通知核对材料正文，生成可核验的报名草稿。",
+        "documents": [
+          {
+            "id": "review-app",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：季望辰\n学号：WC26061\n学校：桥南工学院\n联系电话：13977000001\n电子邮箱：integration@example.org\n队名：集成核验队"
+          },
+          {
+            "id": "review-proof",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：季望辰\n学号：WC26061\n学校：桥南工学院\n学籍状态：在读硕士研究生\n兹证明该生目前在本校注册学习。\n出具单位：桥南工学院研究生管理处\n学校公章\n附注：本次证明用于设备预约实践申请。"
+          },
+          {
+            "id": "review-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目名称：实验室设备预约助手\n项目目标：减少重复预约并提醒设备维护。\n技术方案：采集预约日志，构建时间冲突检查模块，并通过历史记录验证。"
+          }
+        ]
+      }
+    }
+  ],
+  "finishedAt": "2026-10-30T02:28:45.262Z",
+  "passed": false,
+  "realInference": false
+}
