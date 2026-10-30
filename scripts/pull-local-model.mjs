@@ -1,6 +1,8 @@
-const origin = 'http://127.0.0.1:11434';
-const model = 'qwen3.5:4b';
-const response = await fetch(`${origin}/api/pull`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, stream: true }) });
+import { loadLocalConfig } from './local-config.mjs';
+
+const { baseURL: origin, model, baseSource } = await loadLocalConfig();
+console.log(`Preparing ${model} at ${origin} (${baseSource}).`);
+const response = await fetch(`${origin}/api/pull`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ model, stream: true }), redirect: 'error' });
 if (!response.ok) throw new Error(`Local model download request failed (${response.status}).`);
 const reader = response.body.getReader(), decoder = new TextDecoder();
 let buffer = '', last = 0, lastStatus = '', success = false;

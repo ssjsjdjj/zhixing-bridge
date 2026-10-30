@@ -3,17 +3,11 @@ import assert from 'node:assert/strict';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, SAMPLE_GOAL } from '../dist/engine.mjs';
+import { loadLocalConfig } from './local-config.mjs';
 
-function localOrigin(value) {
-  const url = new URL(value);
-  if (url.protocol !== 'http:' || !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname) || url.username || url.password || url.search || url.hash || url.pathname !== '/') throw new Error('验收脚本仅允许 HTTP loopback 地址。');
-  return url.origin;
-}
-const app = localOrigin(process.env.ZHIXING_LOCAL_URL || 'http://127.0.0.1:4173');
-const runtime = localOrigin(process.env.OLLAMA_BASE_URL || 'http://127.0.0.1:11434');
-const model = process.env.OLLAMA_MODEL || 'qwen3.5:4b';
+const { appURL: app, baseURL: runtime, model, visionModel, baseSource } = await loadLocalConfig();
 const resultPath = new URL('../tmp/local-smoke-result.json', import.meta.url);
-const result = { startedAt: new Date().toISOString(), app, runtime, model, checks: [], realInference: false, visionVerified: false };
+const result = { startedAt: new Date().toISOString(), app, runtime, model, visionModel, baseSource, checks: [], realInference: false, visionVerified: false };
 
 async function json(url, body, timeoutMs = 200_000) {
   const response = await fetch(url, { method: body === undefined ? 'GET' : 'POST', headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), redirect: 'error', signal: AbortSignal.timeout(timeoutMs) });
@@ -34,13 +28,19 @@ async function check(name, run, required = true) {
     result.checks.push(entry); console.log(JSON.stringify(entry)); return entry;
   }
 }
+function skipCheck(name, reason) {
+  const entry = { name, required: true, status: 'skip', reason };
+  result.checks.push(entry); console.log(JSON.stringify(entry));
+}
 
-await check('本地应用与免Key模型配置', async () => {
+const appHealth = await check('本地应用与免Key模型配置', async () => {
   const health = await json(`${app}/api/health`, undefined, 10_000);
   assert.equal(health.ok, true, '应用health未成功');
   assert.equal(health.localAvailable, true, '应用不是允许本机模型的本地服务');
   assert.equal(health.modelConfigured, true, '本地模型尚未配置');
   assert.equal(health.provider, 'ollama', '当前实际配置不是Ollama');
+  assert.equal(health.model, model, '应用文本模型与选定配置不一致');
+  assert.equal(health.visionModel, visionModel, '应用视觉模型与选定配置不一致');
   return { provider: health.provider, model: health.model, visionConfigured: health.visionConfigured, localAvailable: health.localAvailable, configSource: health.configSource };
 });
 
@@ -56,7 +56,7 @@ await check('Ollama真实运行时与模型能力', async () => {
   return { version: version.version, capabilities: show.capabilities, details: show.details || null, activeBefore: (activeBefore.models || []).map(({ name, size, size_vram }) => ({ name, size, size_vram })) };
 });
 
-await check('真实千问材料分析与证据保留', async () => {
+if (appHealth.status === 'pass') await check('真实千问材料分析与证据保留', async () => {
   const analysis = await json(`${app}/api/analyze`, { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, goal: SAMPLE_GOAL });
   assert.equal(analysis.engine, 'hybrid', `没有使用真实模型增强：${analysis.modelErrorCode || analysis.engine}`);
   assert.equal(analysis.provider, 'ollama', '结果并非来自本地Ollama');
@@ -70,6 +70,7 @@ await check('真实千问材料分析与证据保留', async () => {
   result.realInference = true;
   return { provider: analysis.provider, model: analysis.model, modelUsage: analysis.modelUsage, modelLatencyMs: analysis.modelLatencyMs, modelEvidenceCount: analysis.modelEvidence?.length || 0, summary: analysis.modelSummary, ruleIssuesPreserved: true };
 });
+else skipCheck('真实千问材料分析与证据保留', '未确认应用使用选定的本地Ollama模型，未发送材料分析请求。');
 
 const fixture = new URL('../tmp/fixtures/在读证明_图片.png', import.meta.url);
 let image;
@@ -79,7 +80,7 @@ catch (error) {
   result.checks.push({ name: '真实千问视觉转写', required: false, status: 'skip', reason: '缺少合成图片测试文件；没有把视觉能力标记为通过。' });
   console.log(JSON.stringify(result.checks.at(-1)));
 }
-if (image) await check('真实千问视觉转写', async () => {
+if (image && appHealth.status === 'pass') await check('真实千问视觉转写', async () => {
   const ocr = await json(`${app}/api/ocr`, { name: '在读证明_图片.png', pages: [{ page: 1, imageDataUrl: `data:image/png;base64,${image.toString('base64')}` }] });
   assert.equal(ocr.provider, 'ollama', 'OCR并非本地Ollama推理');
   const page = ocr.pages?.find(item => item.page === 1);
@@ -89,6 +90,7 @@ if (image) await check('真实千问视觉转写', async () => {
   result.visionVerified = true;
   return { provider: ocr.provider, model: ocr.model, recognizedText: page.text, usage: ocr.usage || null, expectedFieldsPresent: true };
 });
+else if (image) skipCheck('真实千问视觉转写', '未确认应用使用选定的本地Ollama模型，未发送图片转写请求。');
 
 await check('实际模型驻留与GPU信息', async () => {
   const state = await json(`${runtime}/api/ps`, undefined, 10_000);
