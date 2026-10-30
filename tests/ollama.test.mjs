@@ -9,6 +9,7 @@ const env = { SESSION_SECRET: secret, LLM_PROVIDER: 'ollama', OLLAMA_MODEL: 'qwe
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxIoAAAAASUVORK5CYII=';
 const reply = (text, extra = {}) => new Response(JSON.stringify({ message: { role: 'assistant', content: text }, done: true, done_reason: 'stop', prompt_eval_count: 20, eval_count: 8, ...extra }));
 const post = (path, body, cookie) => new Request(`http://127.0.0.1:4173${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
+const localOutput = (body, { issueIds = [], sourceEvidenceIds = ['D0L4'], fields = [] } = {}) => ({ issueIds, sourceEvidenceIds, ...(body.format.properties.fields ? { fields } : {}) });
 
 test('Ollama configuration is keyless only under trusted local capability', () => {
   assert.throws(() => parseSessionConfig({ provider: 'ollama' }), e => e.code === 'LOCAL_ONLY');
@@ -77,11 +78,12 @@ test('local analysis requests JSON and retains grounded evidence plus existing c
   let outgoing;
   const api = createApiHandler({ env, allowLocalModels: true, fetchImpl: async (_url, options) => {
     outgoing = JSON.parse(options.body);
-    return reply(JSON.stringify({ summary: '联系电话需要核对。', suggestions: [{ text: '确认联系电话。', evidenceIds: ['D0L4'] }], fields: [] }));
+    const issues = JSON.parse(outgoing.messages[1].content).issues;
+    return reply(JSON.stringify(localOutput(outgoing, { issueIds: [issues.find(issue => issue.title.includes('联系电话')).id] })));
   } });
   const result = await (await api(post('/api/analyze', { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, goal: '准备报名' }))).json();
-  assert.equal(outgoing.format.type, 'object'); assert.equal(outgoing.format.additionalProperties, false); assert.equal(outgoing.format.properties.fields.maxItems, 0); assert.equal(outgoing.format.properties.suggestions.maxItems, 3);
-  assert.ok(outgoing.format.properties.suggestions.items.properties.evidenceIds.items.enum.includes('D0L4'));
+  assert.equal(outgoing.format.type, 'object'); assert.equal(outgoing.format.additionalProperties, false); assert.equal(outgoing.format.properties.fields, undefined); assert.ok(outgoing.format.properties.issueIds.maxItems <= 3);
+  assert.ok(outgoing.format.properties.sourceEvidenceIds.items.enum.includes('D0L4'));
   const userInput = JSON.parse(outgoing.messages[1].content);
   assert.deepEqual(userInput.missingFields, []); assert.equal(userInput.sources[1].lines.D0L4, '联系电话：13800000001'); assert.equal(userInput.ruleFindings, undefined);
   assert.equal(result.engine, 'hybrid'); assert.equal(result.provider, 'ollama');
@@ -90,8 +92,8 @@ test('local analysis requests JSON and retains grounded evidence plus existing c
 
 test('unknown evidence IDs and existing-field rewrites fail without weakening original evidence checks', async () => {
   for (const output of [
-    { summary: '联系电话需要核对。', suggestions: [{ text: '确认联系电话。', evidenceIds: ['UNKNOWN_ID'] }], fields: [] },
-    { summary: '联系电话需要核对。', suggestions: [{ text: '确认联系电话。', evidenceIds: ['D0L4'] }], fields: [{ field: 'phone', value: '13900000002', evidenceIds: ['D1L4'] }] },
+    { issueIds: [], sourceEvidenceIds: ['UNKNOWN_ID'] },
+    { issueIds: [], sourceEvidenceIds: ['D0L4'], fields: [{ field: 'phone', value: '13900000002', evidenceIds: ['D1L4'] }] },
   ]) {
     const api = createApiHandler({ env, allowLocalModels: true, fetchImpl: async () => reply(JSON.stringify(output)) });
     const result = await (await api(post('/api/analyze', { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS }))).json();
@@ -105,7 +107,7 @@ test('local evidence IDs retain exact repeated-line locations and complete long 
   let sent;
   const api = createApiHandler({ env, allowLocalModels: true, fetchImpl: async (_url, options) => {
     sent = JSON.parse(options.body);
-    return reply(JSON.stringify({ summary: '请核对姓名。', suggestions: [{ text: '核对姓名。', evidenceIds: ['D0L2'] }], fields: [] }));
+    return reply(JSON.stringify(localOutput(sent, { sourceEvidenceIds: ['D0L2'] })));
   } });
   const result = await (await api(post('/api/analyze', input))).json();
   assert.equal(result.engine, 'hybrid'); assert.equal(result.modelEvidence[0].line, 2); assert.equal(result.modelEvidence[0].quote, '姓名：林知远');
@@ -120,11 +122,12 @@ test('local missing-field enhancement still requires the field value inside its 
     const api = createApiHandler({ env, allowLocalModels: true, fetchImpl: async (_url, options) => {
       const body = JSON.parse(options.body);
       assert.ok(body.format.properties.fields.items.properties.field.enum.includes('name'));
-      return reply(JSON.stringify({ summary: '已识别材料中的申请人。', suggestions: [{ text: '核对申请人姓名。', evidenceIds: ['D0L1'] }], fields: [{ field: 'name', value: name, evidenceIds: ['D0L1'] }] }));
+      const missingName = JSON.parse(body.messages[1].content).issues.find(issue => issue.title === '缺少姓名');
+      return reply(JSON.stringify(localOutput(body, { sourceEvidenceIds: ['D0L1'], issueIds: missingName ? [missingName.id] : [], fields: [{ field: 'name', value: name, evidenceIds: ['D0L1'] }] })));
     } });
     const result = await (await api(post('/api/analyze', input))).json();
     assert.equal(result.engine, expectedEngine);
-    if (expectedEngine === 'hybrid') { assert.equal(result.profile.name, name); assert.equal(result.fieldEvidence.name[0].quote, '申请人是林知远。'); }
+    if (expectedEngine === 'hybrid') { assert.equal(result.profile.name, name); assert.equal(result.fieldEvidence.name[0].quote, '申请人是林知远。'); assert.doesNotMatch(result.modelSummary, /缺少姓名/); assert.ok(!result.modelSuggestions.some(text => text.includes('缺少姓名'))); }
     else { assert.equal(result.modelErrorCode, 'MODEL_EVIDENCE_INVALID'); assert.equal(result.profile.name, ''); }
   }
 });

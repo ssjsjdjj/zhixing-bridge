@@ -2,8 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, analyzeCase, buildDraft, verifyDraft } from '../dist/engine.mjs';
 
+const completeProofText = '在读证明\n兹证明林知远为示例大学在读研究生。\n学号：2027000123';
+const completeApplicationText = SAMPLE_DOCUMENTS[0].text.replace('个人信息', '报名表');
 const beforeDeadline = '2027-01-01T00:00:00+08:00';
 const sample = extra => analyzeCase({ notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, now: beforeDeadline, ...extra });
+const reviewedDraft = analysis => { const draft = buildDraft(analysis); for (const requirement of analysis.requirements.filter(item => item.contentStatus === 'review')) draft.materialReviews[requirement.id] = { contentRevision: requirement.contentRevision, note: '测试人员已对照原件核对内容', confirmedAt: beforeDeadline }; return draft; };
 const verifyAt = (draft, analysis, now = beforeDeadline) => verifyDraft(draft, analysis, { now });
 test('empty notice is not reported as successful analysis', () => {
   const result = analyzeCase({ notice: '', documents: [] });
@@ -24,10 +27,11 @@ test('different notice extracts different materials and required fields', () => 
   assert.deepEqual(result.requirements.map(item => item.label), ['个人简历', '成绩单']);
   assert.deepEqual(result.requiredFields, ['name', 'email']);
   assert.equal(result.profile.name, '陈新');
-  assert.equal(verifyAt(buildDraft(result), result).passed, true);
+  assert.equal(verifyAt(buildDraft(result), result).passed, false, 'unsupported materials need explicit content review');
+  assert.equal(verifyAt(reviewedDraft(result), result).passed, true);
 });
 test('proof upload and explicit manual conflict resolution close the workflow', () => {
-  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: '在读证明\n姓名：林知远\n学校：示例大学' }] });
+  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: completeProofText }] });
   const unresolved = verifyAt(buildDraft(result), result);
   assert.equal(unresolved.passed, false);
   assert.ok(unresolved.checks.some(check => check.id === 'conflict-phone' && check.status === 'fail'));
@@ -37,7 +41,7 @@ test('proof upload and explicit manual conflict resolution close the workflow', 
 });
 
 test('obviously invalid manually entered phone numbers cannot pass draft verification', () => {
-  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: '在读证明' }] });
+  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: completeProofText }] });
   for (const phone of ['完全错误', 'abc', '123', '---()', '138OOOOOOO1', '13800000001abc', '+1+2025550143']) {
     const draft = buildDraft(result, { phone: '13800000001' });
     draft.fields.phone = phone;
@@ -48,7 +52,7 @@ test('obviously invalid manually entered phone numbers cannot pass draft verific
 });
 
 test('formatted mainland mobile numbers are normalized and pass the phone format check', () => {
-  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: '在读证明' }] });
+  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: completeProofText }] });
   for (const [phone, normalized] of [['138 0000 0001', '13800000001'], ['+86 (138) 0000-0001', '+8613800000001'], ['＋８６（１３８）００００—０００１', '+8613800000001']]) {
     const draft = buildDraft(result, { phone });
     const verification = verifyAt(draft, result);
@@ -59,7 +63,7 @@ test('formatted mainland mobile numbers are normalized and pass the phone format
 });
 
 test('plausible international and landline numbers remain available for manual review', () => {
-  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: '在读证明' }] });
+  const result = sample({ documents: [...SAMPLE_DOCUMENTS, { id: 'proof', name: '在读证明.txt', text: completeProofText }] });
   for (const phone of ['+1 (202) 555-0143', '+44 (0)20 7946 0958', '+39 06 6988 3229', '011 44 20 7946 0958', '010-12345678 转123', '+1 202 555 0143 ext. 123', '5550123']) {
     const verification = verifyAt(buildDraft(result, { phone }), result);
     assert.equal(verification.passed, true, phone);
@@ -71,7 +75,7 @@ test('invalid phone text extracted from source material is reported as a format 
   const result = sample({ documents: [
     { ...SAMPLE_DOCUMENTS[0], text: SAMPLE_DOCUMENTS[0].text.replace('13800000001', '完全错误') },
     { id: 'application', name: '报名表.txt', text: '报名表' },
-    SAMPLE_DOCUMENTS[2], { id: 'proof', name: '在读证明.txt', text: '在读证明' },
+    SAMPLE_DOCUMENTS[2], { id: 'proof', name: '在读证明.txt', text: completeProofText },
   ] });
   assert.ok(result.findings.some(finding => finding.type === 'format' && finding.field === 'phone' && finding.severity === 'error'));
   assert.equal(verifyAt(buildDraft(result), result).passed, false);
@@ -83,7 +87,7 @@ test('tampered attachment status cannot replace a missing source document', () =
   assert.equal(verifyAt(draft, result).passed, false);
 });
 test('unrecorded field mutation is rejected', () => {
-  const result = sample({ documents: [...SAMPLE_DOCUMENTS.filter(document => document.id !== 'sample-application'), { id: 'application', name: '报名表.txt', text: '报名表\n姓名：林知远' }, { id: 'proof', name: '在读证明.txt', text: '在读证明' }] });
+  const result = sample({ documents: [...SAMPLE_DOCUMENTS.filter(document => document.id !== 'sample-application'), { id: 'application', name: '报名表.txt', text: completeApplicationText }, { id: 'proof', name: '在读证明.txt', text: completeProofText }] });
   const draft = buildDraft(result);
   assert.equal(verifyAt(draft, result).passed, true);
   draft.fields.email = 'attacker@example.org';
@@ -93,13 +97,13 @@ test('unrecorded field mutation is rejected', () => {
 });
 
 test('changed source candidates require renewed manual confirmation even when the retained value still matches', () => {
-  const proof = { id: 'proof', name: '在读证明.txt', text: '在读证明' };
+  const proof = { id: 'proof', name: '在读证明.txt', text: completeProofText };
   const original = sample({ documents: [...SAMPLE_DOCUMENTS, proof] });
   const oldDraft = buildDraft(original, { phone: '13800000001' });
   assert.equal(original.conflicts.find(conflict => conflict.field === 'phone').values.length, 2);
   const revised = sample({ documents: [
     ...SAMPLE_DOCUMENTS.filter(document => document.id !== 'sample-application'),
-    { id: 'application', name: '报名表.txt', text: '报名表\n姓名：林知远' }, proof,
+    { id: 'application', name: '报名表.txt', text: completeApplicationText }, proof,
   ] });
   assert.equal(revised.conflicts.some(conflict => conflict.field === 'phone'), false);
   assert.equal(revised.profile.phone, oldDraft.fields.phone);
@@ -129,7 +133,7 @@ test('verification rechecks the current time after restoring a pre-deadline anal
     now: '2027-05-30T17:00:00+08:00',
   });
   const restored = JSON.parse(JSON.stringify(result));
-  const draft = buildDraft(restored);
+  const draft = reviewedDraft(restored);
   assert.equal(restored.deadlineExpired, false);
   const before = verifyAt(draft, restored, '2027-05-30T17:59:59+08:00');
   assert.equal(before.passed, true);
@@ -158,7 +162,7 @@ test('missing or unparseable saved deadlines still require manual review', () =>
     documents: [{ id: 'cv', name: '个人简历.txt', text: '个人简历\n姓名：陈新\n邮箱：new@example.org' }],
     now: beforeDeadline,
   });
-  const draft = buildDraft(result);
+  const draft = reviewedDraft(result);
   const verification = verifyAt(draft, result);
   assert.equal(verification.passed, true);
   assert.deepEqual(verification.checks.find(check => check.id === 'deadline'), { id: 'deadline', label: '截止时间检查', status: 'warning', detail: '未提取到明确截止日期，请人工核对。' });
