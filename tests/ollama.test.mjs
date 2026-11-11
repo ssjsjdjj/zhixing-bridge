@@ -6,6 +6,8 @@ import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS } from '../dist/engine.mjs';
 
 const secret = 'local-test-session-secret-at-least-32-characters';
 const env = { SESSION_SECRET: secret, LLM_PROVIDER: 'ollama', OLLAMA_MODEL: 'qwen3.5:4b' };
+// These tests isolate v0.6 issue ordering / field extraction. Semantic judgments have dedicated tests.
+const fieldNotice = SAMPLE_NOTICE.replace('（介绍项目目标与技术方案）', '（提交完整正文）');
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxIoAAAAASUVORK5CYII=';
 const reply = (text, extra = {}) => new Response(JSON.stringify({ message: { role: 'assistant', content: text }, done: true, done_reason: 'stop', prompt_eval_count: 20, eval_count: 8, ...extra }));
 const post = (path, body, cookie) => new Request(`http://127.0.0.1:4173${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
@@ -81,7 +83,7 @@ test('local analysis requests JSON and retains grounded evidence plus existing c
     const issues = JSON.parse(outgoing.messages[1].content).issues;
     return reply(JSON.stringify(localOutput(outgoing, { issueIds: [issues.find(issue => issue.title.includes('联系电话')).id] })));
   } });
-  const result = await (await api(post('/api/analyze', { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, goal: '准备报名' }))).json();
+  const result = await (await api(post('/api/analyze', { notice: fieldNotice, documents: SAMPLE_DOCUMENTS, goal: '准备报名' }))).json();
   assert.equal(outgoing.format.type, 'object'); assert.equal(outgoing.format.additionalProperties, false); assert.equal(outgoing.format.properties.fields, undefined); assert.ok(outgoing.format.properties.issueIds.maxItems <= 3);
   assert.ok(outgoing.format.properties.sourceEvidenceIds.items.enum.includes('D0L4'));
   const userInput = JSON.parse(outgoing.messages[1].content);
@@ -96,7 +98,7 @@ test('unknown evidence IDs and existing-field rewrites fail without weakening or
     { issueIds: [], sourceEvidenceIds: ['D0L4'], fields: [{ field: 'phone', value: '13900000002', evidenceIds: ['D1L4'] }] },
   ]) {
     const api = createApiHandler({ env, allowLocalModels: true, fetchImpl: async () => reply(JSON.stringify(output)) });
-    const result = await (await api(post('/api/analyze', { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS }))).json();
+    const result = await (await api(post('/api/analyze', { notice: fieldNotice, documents: SAMPLE_DOCUMENTS }))).json();
     assert.equal(result.engine, 'rules'); assert.equal(result.modelErrorCode, 'MODEL_EVIDENCE_INVALID'); assert.ok(result.conflicts.some(c => c.field === 'phone'));
   }
 });

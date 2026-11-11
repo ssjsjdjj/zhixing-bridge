@@ -8,7 +8,9 @@ const secret = 'example-session-protection-secret-for-tests-only';
 const fakeKey = 'unit-test-only-secret-key';
 const baseEnv = { SESSION_SECRET: secret };
 const providerEnv = { ...baseEnv, DASHSCOPE_API_KEY: fakeKey };
-const input = { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, goal: '准备演示报名材料' };
+// Isolate the legacy cloud field/evidence adapter from the dedicated v0.7 semantic path.
+const fieldNotice = SAMPLE_NOTICE.replace('（介绍项目目标与技术方案）', '（提交完整正文）');
+const input = { notice: fieldNotice, documents: SAMPLE_DOCUMENTS, goal: '准备演示报名材料' };
 const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jxIoAAAAASUVORK5CYII=';
 const reply = (text, status = 200, usage = undefined) => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: text } }], usage }), { status });
 function req(route, value, { cookie, origin } = {}) {

@@ -1,11 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, analyzeCase, buildDraft, verifyDraft } from '../dist/engine.mjs';
+import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, analyzeCase, buildDraft, verifyDraft, finalizeContentAudit } from '../dist/engine.mjs';
+import { buildSemanticTasks, validateSemanticResponse, applySemanticAudit } from '../dist/semantic-audit.mjs';
 
 const completeProofText = '在读证明\n兹证明林知远为示例大学在读研究生。\n学号：2027000123';
 const completeApplicationText = SAMPLE_DOCUMENTS[0].text.replace('个人信息', '报名表');
 const beforeDeadline = '2027-01-01T00:00:00+08:00';
-const sample = extra => analyzeCase({ notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, now: beforeDeadline, ...extra });
+// Complete only the known sample project's semantic checks with an explicit mock so
+// phone/deadline/field tests remain independent of provider inference availability.
+const sample = extra => {
+  const input = { notice: SAMPLE_NOTICE, documents: SAMPLE_DOCUMENTS, now: beforeDeadline, ...extra };
+  const analysis = analyzeCase(input), catalog = buildSemanticTasks(analysis, input);
+  const judgments = catalog.tasks.map(task => {
+    assert.equal(input.documents.find(document => document.id === task.documentId).text, SAMPLE_DOCUMENTS[2].text);
+    const prefix = task.kind === 'goal' ? '项目目标：' : '技术方案：';
+    return { taskId: task.id, status: 'supported', noticeEvidenceIds: [task.noticeEvidenceIds[0]], materialEvidenceIds: [task.materialEvidenceIds.find(id => catalog.references[id].quote.startsWith(prefix))] };
+  });
+  return finalizeContentAudit(applySemanticAudit(analysis, catalog, validateSemanticResponse({ judgments }, catalog), { provider: 'mock-test' }));
+};
 const reviewedDraft = analysis => { const draft = buildDraft(analysis); for (const requirement of analysis.requirements.filter(item => item.contentStatus === 'review')) draft.materialReviews[requirement.id] = { contentRevision: requirement.contentRevision, note: '测试人员已对照原件核对内容', confirmedAt: beforeDeadline }; return draft; };
 const verifyAt = (draft, analysis, now = beforeDeadline) => verifyDraft(draft, analysis, { now });
 test('empty notice is not reported as successful analysis', () => {

@@ -259,6 +259,32 @@ test('an explicitly optional budget does not become mandatory content', () => {
   assert.ok(!result.contentChecks.some(check => check.id.endsWith(':section-budget')));
 });
 
+test('project headings with empty colon values read the following real body across blank lines', () => {
+  const notice = '材料要求：项目说明书（包含项目目标与技术方案）';
+  for (const text of [
+    '项目说明书\n项目目标：\n减少实验预约冲突。\n技术方案：\n读取预约日志并建立时间冲突检测模块。',
+    '项目说明书\n项目目标：  \n\n减少实验预约冲突。\n技术方案：\n\n[第 2 页]\n读取预约日志并建立时间冲突检测模块。',
+    '项目说明书\n（一）项目目标：\n减少实验预约冲突。\n（二）技术方案：\n读取预约日志并建立时间冲突检测模块。',
+    '项目说明书\n1. 项目目标:\n减少实验预约冲突。\n2. 技术方案:\n读取预约日志并建立时间冲突检测模块。',
+  ]) {
+    const result = run('项目说明书', text, { notice });
+    assert.equal(result.contentStatus, 'pass', text);
+    assert.ok(result.contentChecks.filter(check => check.id.includes(':section-')).every(check => check.evidence.some(ref => /减少实验预约|读取预约日志/.test(ref.quote))));
+  }
+});
+
+test('following project sections, directives and placeholders cannot fill an empty preceding section', () => {
+  const notice = '材料要求：项目说明书（包含项目目标与技术方案）';
+  for (const text of [
+    '项目说明书\n项目目标：\n二、技术方案：读取预约日志并进行冲突检测。',
+    '项目说明书\n项目目标：\n（二）技术方案：读取预约日志并进行冲突检测。',
+    '项目说明书\n项目目标：\n请填写项目目标及预期效果。\n技术方案：读取预约日志并进行冲突检测。',
+    '项目说明书\n项目目标：\n待补充\n技术方案：读取预约日志并进行冲突检测。',
+    '项目说明书\n项目目标：待填写\n减少实验预约冲突。\n技术方案：读取预约日志并进行冲突检测。',
+    '项目说明书\n项目目标：减少实验预约冲突。\n技术方案：\n三、预算：800元',
+  ]) assert.equal(run('项目说明书', text, { notice }).contentStatus, 'fail', text);
+});
+
 test('unknown material policies remain reviewable instead of being automatically approved', () => {
   assert.equal(run('推荐信', '推荐信\n推荐理由：王明具备研究能力').contentStatus, 'review');
   assert.equal(run('项目说明书', '项目说明书\n计划建立校内信息共享工具').contentStatus, 'review');

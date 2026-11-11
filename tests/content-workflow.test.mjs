@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeCase, buildDraft, verifyDraft, hasMaterialReview } from '../dist/engine.mjs';
+import { analyzeCase, buildDraft, verifyDraft, hasMaterialReview, finalizeContentAudit } from '../dist/engine.mjs';
+import { buildSemanticTasks, validateSemanticResponse, applySemanticAudit } from '../dist/semantic-audit.mjs';
 import { reconcileDraft } from '../dist/workspace-flow.mjs';
 import { sanitizeSnapshot } from '../dist/workspace-store.mjs';
 
@@ -12,11 +13,21 @@ const documents = [
   { id: 's', name: '项目说明书.txt', text: '项目说明书\n项目目标：帮助科研团队整理申报证据。\n技术方案：按页提取资料并核对字段一致性。' },
 ];
 const analyze = (docs = documents, text = notice) => analyzeCase({ notice: text, documents: docs, now });
+// Explicit source-bound mock for this known good project only; not an AI accuracy test.
+const analyzedWithProjectMock = (docs = documents, text = notice) => {
+  const analysis = analyze(docs, text), catalog = buildSemanticTasks(analysis, { notice: text, documents: docs });
+  const judgments = catalog.tasks.map(task => {
+    assert.equal(docs.find(document => document.id === task.documentId).text, documents[2].text);
+    const prefix = task.kind === 'goal' ? '项目目标：' : '技术方案：';
+    return { taskId: task.id, status: 'supported', noticeEvidenceIds: [task.noticeEvidenceIds[0]], materialEvidenceIds: [task.materialEvidenceIds.find(id => catalog.references[id].quote.startsWith(prefix))] };
+  });
+  return finalizeContentAudit(applySemanticAudit(analysis, catalog, validateSemanticResponse({ judgments }, catalog), { provider: 'mock-test' }));
+};
 const verify = (draft, analysis, clock = now) => verifyDraft(draft, analysis, { now: clock });
 
 test('complete material contents pass and are independent from file-presence state', () => {
-  const analysis = analyze();
-  assert.equal(analysis.auditVersion, '0.6');
+  const analysis = analyzedWithProjectMock();
+  assert.equal(analysis.auditVersion, '0.7');
   assert.ok(analysis.requirements.every(item => item.status === 'ready' && item.contentStatus === 'pass'));
   assert.equal(verify(buildDraft(analysis), analysis).passed, true);
 });
@@ -49,7 +60,7 @@ test('notice-required sections must be substantive in the submitted project itse
 
 test('review is explicit, persists through snapshots, and becomes stale on source changes', () => {
   const docs = documents.map(doc => doc.id === 'p' ? { ...doc, text: '在读证明\n姓名：沈知微\n学号：NX2031\n学校：云海理工大学' } : doc);
-  const analysis = analyze(docs), proof = analysis.requirements.find(item => item.label === '在读证明');
+  const analysis = analyzedWithProjectMock(docs), proof = analysis.requirements.find(item => item.label === '在读证明');
   assert.equal(proof.contentStatus, 'review');
   const draft = buildDraft(analysis, { teamName: '人工队名' });
   assert.equal(verify(draft, analysis).passed, false);
@@ -57,14 +68,14 @@ test('review is explicit, persists through snapshots, and becomes stale on sourc
   assert.equal(verify(draft, analysis).passed, true);
   const saved = sanitizeSnapshot({ notice, documents: docs, analysis, draft });
   assert.equal(verify(saved.draft, saved.analysis).passed, true);
-  const updated = analyze(docs.map(doc => doc.id === 'p' ? { ...doc, text: `${doc.text}\n来源已更新` } : doc));
+  const updated = analyzedWithProjectMock(docs.map(doc => doc.id === 'p' ? { ...doc, text: `${doc.text}\n来源已更新` } : doc));
   assert.equal(verify(draft, updated).passed, false);
   const next = reconcileDraft(updated, draft, analysis);
   assert.equal(next.fields.teamName, '人工队名'); assert.deepEqual(next.materialReviews, {});
 });
 
 test('saved content approval cannot hide a material that expired since analysis', () => {
-  const analysis = analyze(documents.map(doc => doc.id === 'p' ? { ...doc, text: `${doc.text}\n有效至：2027年2月1日` } : doc));
+  const analysis = analyzedWithProjectMock(documents.map(doc => doc.id === 'p' ? { ...doc, text: `${doc.text}\n有效至：2027年2月1日` } : doc));
   const draft = buildDraft(analysis);
   assert.equal(verify(draft, analysis).passed, true);
   assert.equal(verify(draft, analysis, '2027-03-01T00:00:00+08:00').passed, false);
