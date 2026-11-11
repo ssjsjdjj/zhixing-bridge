@@ -150,18 +150,21 @@ function requiresEnrollmentStatement(requirement, scope) {
 }
 function sectionValue(document, section) {
   const lines = linesOf(document);
+  const headingPrefix = '(?:(?:#{1,6})|(?:[（(]?[一二三四五六七八九十\\d]+[）)]?[、.．)）]?))?';
+  const isHeading = raw => PROJECT_SECTIONS.some(other => other.aliases.some(alias => new RegExp(`^${headingPrefix}${aliasPattern(alias)}(?:[:：=]|$)`).test(compact(raw))));
+  const followingBody = index => {
+    const nextIndex = lines.findIndex((line, next) => next > index && compact(line) && !pageMarker.test(compact(line)));
+    const next = nextIndex >= 0 ? lines[nextIndex] : '';
+    const boundary = isHeading(next);
+    return { present: !boundary && !instruction.test(compact(next)) && meaningful(next), value: boundary ? '' : clean(next), evidence: sourceEvidence(document, index), bodyEvidence: nextIndex >= 0 && !boundary ? sourceEvidence(document, nextIndex) : undefined };
+  };
   for (const [index, raw] of lines.entries()) {
     const text = compact(raw);
     if (instruction.test(text)) continue;
     for (const alias of section.aliases) {
       const match = raw.match(new RegExp(`(?:^|[\\s一二三四五六七八九十\\d、.．，,；;])${aliasPattern(alias)}\\s*[:：=]\\s*(.*)`));
-      if (match) return { present: meaningful(match[1]), value: clean(match[1]), evidence: sourceEvidence(document, index) };
-      if (new RegExp(`^(?:[一二三四五六七八九十\\d]+[、.．)）]?)?${aliasPattern(alias)}$`).test(text)) {
-        const nextIndex = lines.findIndex((line, next) => next > index && compact(line) && !pageMarker.test(compact(line)));
-        const next = nextIndex >= 0 ? lines[nextIndex] : '';
-        const heading = PROJECT_SECTIONS.some(other => other.aliases.some(value => compact(next).startsWith(value)));
-        return { present: !heading && !instruction.test(compact(next)) && meaningful(next), value: heading ? '' : clean(next), evidence: sourceEvidence(document, index), bodyEvidence: nextIndex >= 0 && !heading ? sourceEvidence(document, nextIndex) : undefined };
-      }
+      if (match) return clean(match[1]) ? { present: !isHeading(match[1]) && meaningful(match[1]), value: clean(match[1]), evidence: sourceEvidence(document, index) } : followingBody(index);
+      if (new RegExp(`^${headingPrefix}${aliasPattern(alias)}[:：=]?$`).test(text)) return followingBody(index);
     }
     const narrative = section.narrative && text.match(section.narrative);
     if (narrative) return { present: meaningful(narrative[1]), value: narrative[1], evidence: sourceEvidence(document, index) };

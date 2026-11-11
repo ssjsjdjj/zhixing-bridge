@@ -1,4 +1,5 @@
 /** Browser-only file parsing and real OCR. All libraries and language data are same-origin. */
+import { pdfTextLayout, ocrTextLayout } from './source-preview.mjs';
 export const FILE_LIMITS = Object.freeze({ bytes: 15 * 1024 * 1024, pages: 15, renderEdge: 2000, renderPixels: 6_000_000, sourcePixels: 50_000_000, sourceEdge: 16384, textCharacters: 150000 });
 const asset = (path) => new URL(`./vendor/${path}`, import.meta.url).href;
 const textExtensions = new Set(['txt', 'md', 'json', 'csv']);
@@ -37,33 +38,7 @@ export function validateFileSignature(input, expected = '') {
 
 /** Preserve real PDF text baselines and insert spaces only at visible word gaps. */
 export function joinPdfText(items) {
-  const lines = [];
-  let current = [], baseline;
-  const flush = () => {
-    if (!current.length) return;
-    current.sort((a, b) => a.x - b.x);
-    let text = '', previous;
-    for (const item of current) {
-      const gap = previous ? item.x - (previous.x + previous.width) : 0;
-      const threshold = Math.max(1.5, Math.min(item.height, previous?.height || item.height) * 0.15);
-      const needsSpace = text && !/\s$/.test(text) && !/^\s/.test(item.str) && gap > threshold;
-      text += `${needsSpace ? ' ' : ''}${item.str}`;
-      previous = item;
-    }
-    if (text.trim()) lines.push(text.trimEnd());
-    current = []; baseline = undefined;
-  };
-  for (const raw of Array.isArray(items) ? items : []) {
-    if (!raw || typeof raw.str !== 'string') continue;
-    const height = Math.abs(Number(raw.height) || Number(raw.transform?.[3]) || 10);
-    const y = Number(raw.transform?.[5]);
-    if (current.length && Number.isFinite(y) && Number.isFinite(baseline) && Math.abs(y - baseline) > Math.max(2, height * 0.4)) flush();
-    if (raw.str) current.push({ str: raw.str, x: Number(raw.transform?.[4]) || 0, width: Number(raw.width) || raw.str.length * height * 0.5, height });
-    if (Number.isFinite(y)) baseline = y;
-    if (raw.hasEOL) flush();
-  }
-  flush();
-  return lines.join('\n').replace(/\u0000/g, '').trim();
+  return pdfTextLayout(items).text;
 }
 
 export function hasReadableText(text) {
@@ -92,7 +67,81 @@ function ensureSourceDimensions(width, height) {
   if (width > FILE_LIMITS.sourceEdge || height > FILE_LIMITS.sourceEdge || width * height > FILE_LIMITS.sourcePixels) throw new Error('图片尺寸过大，请缩小到 16384 像素以内且总像素不超过 5000 万。');
 }
 
+/** Header/container preflight, not a replacement for the codec's compressed-stream validation.
+ * https://developers.google.com/speed/webp/docs/riff_container
+ * https://developers.google.com/speed/webp/docs/webp_lossless_bitstream_specification
+ * https://www.rfc-editor.org/rfc/rfc6386#section-9.1
+ */
+export function readWebPDimensions(input) {
+  const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
+  const malformed = () => { throw new Error('WebP 容器或图像头损坏、截断或格式无效，请重新导出。'); };
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const fourCC = at => String.fromCharCode(...bytes.subarray(at, at + 4));
+  const uint24 = at => bytes[at] + bytes[at + 1] * 256 + bytes[at + 2] * 65536;
+  if (bytes.length < 20 || fourCC(0) !== 'RIFF' || fourCC(8) !== 'WEBP' || view.getUint32(4, true) + 8 !== bytes.length || bytes.length % 2) malformed();
+  const chunks = (start, end) => {
+    const result = [];
+    for (let at = start; at < end;) {
+      if (at + 8 > end) malformed();
+      const size = view.getUint32(at + 4, true), data = at + 8, next = data + size + (size & 1);
+      if (next > end || size & 1 && bytes[data + size] !== 0) malformed();
+      result.push({ type: fourCC(at), size, data }); at = next;
+    }
+    return result;
+  };
+  const codecSize = chunk => {
+    const { type, size, data } = chunk; let width, height;
+    if (type === 'VP8 ') {
+      if (size < 10 || bytes[data] & 1 || (bytes[data] >> 1 & 7) > 3 || bytes[data + 3] !== 0x9d || bytes[data + 4] !== 0x01 || bytes[data + 5] !== 0x2a) malformed();
+      const firstPartition = (bytes[data] | bytes[data + 1] << 8 | bytes[data + 2] << 16) >>> 5;
+      if (firstPartition > size - 10) malformed();
+      width = view.getUint16(data + 6, true) & 0x3fff; height = view.getUint16(data + 8, true) & 0x3fff;
+    } else if (type === 'VP8L') {
+      if (size < 5 || bytes[data] !== 0x2f) malformed();
+      const bits = view.getUint32(data + 1, true); if (bits >>> 29) malformed();
+      width = (bits & 0x3fff) + 1; height = (bits >>> 14 & 0x3fff) + 1;
+    } else malformed();
+    if (!width || !height) malformed();
+    return { width, height };
+  };
+  const imageSize = list => {
+    const images = list.filter(chunk => ['VP8 ', 'VP8L'].includes(chunk.type));
+    const alpha = list.filter(chunk => chunk.type === 'ALPH');
+    if (images.length !== 1 || alpha.length > 1 || alpha.length && (images[0].type !== 'VP8 ' || !alpha[0].size || list.indexOf(alpha[0]) > list.indexOf(images[0]))) malformed();
+    return codecSize(images[0]);
+  };
+  const list = chunks(12, bytes.length), header = list[0]; if (!header) malformed();
+  if (header.type !== 'VP8X') {
+    if (!['VP8 ', 'VP8L'].includes(header.type) || list.some(chunk => ['VP8X', 'ANIM', 'ANMF', 'ALPH'].includes(chunk.type))) malformed();
+    return { ...imageSize(list), format: header.type, animated: false };
+  }
+  if (header.size < 10 || list.filter(chunk => chunk.type === 'VP8X').length !== 1) malformed();
+  const flags = bytes[header.data];
+  if (flags & 0xc1 || bytes[header.data + 1] || bytes[header.data + 2] || bytes[header.data + 3]) malformed();
+  const width = uint24(header.data + 4) + 1, height = uint24(header.data + 7) + 1;
+  if (width * height > 0xffffffff) malformed();
+  const animated = !!(flags & 2), animation = list.filter(chunk => chunk.type === 'ANIM'), frames = list.filter(chunk => chunk.type === 'ANMF');
+  if (!animated) {
+    if (animation.length || frames.length) malformed();
+    const size = imageSize(list); if (size.width !== width || size.height !== height) malformed();
+  } else {
+    if (animation.length !== 1 || animation[0].size !== 6 || !frames.length || list.some(chunk => ['VP8 ', 'VP8L', 'ALPH'].includes(chunk.type)) || list.indexOf(animation[0]) > list.indexOf(frames[0])) malformed();
+    for (const frame of frames) {
+      if (frame.size < 16 || bytes[frame.data + 15] & 0xfc) malformed();
+      const frameWidth = uint24(frame.data + 6) + 1, frameHeight = uint24(frame.data + 9) + 1;
+      if (uint24(frame.data) * 2 + frameWidth > width || uint24(frame.data + 3) * 2 + frameHeight > height) malformed();
+      const nested = chunks(frame.data + 16, frame.data + frame.size);
+      if (nested.some(chunk => ['VP8X', 'ANIM', 'ANMF'].includes(chunk.type))) malformed();
+      const size = imageSize(nested); if (size.width !== frameWidth || size.height !== frameHeight) malformed();
+    }
+  }
+  return { width, height, format: 'VP8X', animated };
+}
+
 function checkRasterHeader(bytes, mime) {
+  if (mime === 'image/webp') {
+    const { width, height } = readWebPDimensions(bytes); ensureSourceDimensions(width, height);
+  }
   if (mime === 'image/png' && bytes.length >= 24) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     ensureSourceDimensions(view.getUint32(16), view.getUint32(20));
@@ -173,9 +222,10 @@ async function localOcr(canvas, options) {
     const worker = await withOcrDeadline(ensureLocalWorker(options.onProgress), '本地 OCR 初始化超过 90 秒，请检查模型资源后重试。', options.signal);
     checkAbort(options.signal);
     try {
-      const result = await withOcrDeadline(worker.recognize(canvas), '本页 OCR 识别超过 90 秒，请裁切或缩小图片后重试。', options.signal);
+      // Tesseract v7 defaults to text only; measured line boxes require explicit blocks output.
+      const result = await withOcrDeadline(worker.recognize(canvas, {}, { text: true, blocks: true }), '本页 OCR 识别超过 90 秒，请裁切或缩小图片后重试。', options.signal);
       checkAbort(options.signal);
-      return { text: String(result?.data?.text || '').trim(), confidence: Number(result?.data?.confidence) || 0 };
+      return { ...ocrTextLayout(result?.data, canvas.width, canvas.height), confidence: Number(result?.data?.confidence) || 0 };
     } catch (error) { checkAbort(options.signal); throw error; }
     finally { progressListener = undefined; }
   });
@@ -196,7 +246,7 @@ async function visionOcr(canvas, page, options) {
   if (!response.ok) throw new Error(String(result.error || '视觉服务识别失败。'));
   const output = result.pages?.find((item) => Number(item.page) === page) || result.pages?.[0];
   if (!output || typeof output.text !== 'string' || !hasReadableText(output.text)) throw new Error('视觉模型没有识别到可读文字，请确认图片清晰。');
-  return { text: output.text.trim(), method: 'vision', warnings: Array.isArray(output.warnings) ? output.warnings.map(String) : [], model: result.model, provider: result.provider };
+  return { text: output.text.trim(), method: 'vision', warnings: Array.isArray(output.warnings) ? output.warnings.map(String) : [], model: result.model, provider: result.provider, location: { version: 1, kind: 'page-only', width: canvas.width, height: canvas.height, lines: [] } };
 }
 
 async function recognizeCanvas(canvas, page, options) {
@@ -213,7 +263,7 @@ async function recognizeCanvas(canvas, page, options) {
   const result = await localOcr(canvas, options);
   if (!hasReadableText(result.text)) throw new Error(`第 ${page} 页未识别到可读文字，请上传清晰图片或可复制文字的 PDF。`);
   if (result.confidence < 65) warnings.push(`第 ${page} 页本地 OCR 置信度较低，请对照原图检查。`);
-  return { text: result.text, method: 'ocr', warnings, confidence: result.confidence };
+  return { text: result.text, method: 'ocr', warnings, confidence: result.confidence, location: result.location };
 }
 
 async function imageCanvas(bytes, mime) {
@@ -259,7 +309,8 @@ async function recognizePdf(bytes, options) {
       let canvas;
       try {
         const content = await page.getTextContent();
-        const extracted = joinPdfText(content.items);
+        const layout = pdfTextLayout(content.items, page.getViewport({ scale: 1 }), content.styles);
+        const extracted = layout.text;
         // Scanned pages can have an embedded page-number/watermark text layer.
         const length = extracted.replace(/\s/g, '').length;
         let imageWithSparseText = false;
@@ -268,7 +319,7 @@ async function recognizePdf(bytes, options) {
           const imageOperations = new Set(['paintImageXObject', 'paintInlineImageXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObject'].map((key) => library.OPS[key]).filter((value) => Number.isFinite(value)));
           imageWithSparseText = operations.fnArray.some((operation) => imageOperations.has(operation));
         }
-        if (hasReadableText(extracted) && length >= 8 && !imageWithSparseText) pages.push({ page: number, text: extracted, method: 'text', warnings: [] });
+        if (hasReadableText(extracted) && length >= 8 && !imageWithSparseText) pages.push({ page: number, ...layout, method: 'text', warnings: [] });
         else {
           const basic = page.getViewport({ scale: 1 });
           if (!Number.isFinite(basic.width) || !Number.isFinite(basic.height) || basic.width <= 0 || basic.height <= 0) throw new Error('PDF 页面尺寸无效。');
@@ -295,6 +346,46 @@ async function recognizePdf(bytes, options) {
 export async function releasePdfResources(loadingTask) {
   if (!loadingTask || loadingTask.destroyed || typeof loadingTask.destroy !== 'function') return;
   try { await loadingTask.destroy(); } catch { /* Cleanup must not hide a valid result or the original parsing error. */ }
+}
+
+/** Render a fresh bounded canvas from the retained original; no page screenshot is stored. */
+export async function renderOriginalPage(file, { page: requestedPage = 1, signal } = {}) {
+  if (!file || typeof file.arrayBuffer !== 'function' || !file.size || file.size > FILE_LIMITS.bytes) throw new Error('原件不可读取或超过15 MB，已保留文字供核对。');
+  checkAbort(signal);
+  const bytes = new Uint8Array(await file.arrayBuffer()); checkAbort(signal);
+  if (bytes.byteLength > FILE_LIMITS.bytes) throw new Error('原件超过15 MB，无法预览。');
+  const signature = validateFileSignature(bytes);
+  if (signature.kind === 'image') {
+    const canvas = await imageCanvas(bytes, signature.mime);
+    if (signal?.aborted) { canvas.width = 0; canvas.height = 0; throw abortError(); }
+    return { canvas, pageCount: 1, page: 1, mime: signature.mime };
+  }
+  const library = await pdfLibrary(); checkAbort(signal);
+  let task, pdf, pdfPage, canvas, renderTask;
+  const cancel = () => { renderTask?.cancel(); void releasePdfResources(task); };
+  signal?.addEventListener('abort', cancel, { once: true });
+  try {
+    task = library.getDocument({ data: bytes, cMapUrl: asset('pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('pdfjs/standard_fonts/'), wasmUrl: asset('pdfjs/wasm/'), isEvalSupported: false, useSystemFonts: true });
+    task.onPassword = () => { void releasePdfResources(task); };
+    pdf = await task.promise; checkAbort(signal);
+    if (pdf.numPages > FILE_LIMITS.pages) throw new Error(`原件超过${FILE_LIMITS.pages}页，请拆分后重新上传。`);
+    const number = Number.isInteger(Number(requestedPage)) ? Math.min(pdf.numPages, Math.max(1, Number(requestedPage))) : 1;
+    pdfPage = await pdf.getPage(number); checkAbort(signal);
+    const basic = pdfPage.getViewport({ scale: 1 });
+    if (![basic.width, basic.height].every(Number.isFinite) || basic.width <= 0 || basic.height <= 0) throw new Error('PDF页面尺寸无效。');
+    const scale = Math.min(2.5, FILE_LIMITS.renderEdge / Math.max(basic.width, basic.height), Math.sqrt(FILE_LIMITS.renderPixels / (basic.width * basic.height)));
+    const viewport = pdfPage.getViewport({ scale });
+    canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.floor(viewport.width)); canvas.height = Math.max(1, Math.floor(viewport.height));
+    const context = canvas.getContext('2d'); if (!context) throw new Error('浏览器无法创建原件预览。');
+    renderTask = pdfPage.render({ canvasContext: context, viewport, background: '#ffffff' });
+    await renderTask.promise; checkAbort(signal);
+    return { canvas, pageCount: pdf.numPages, page: number, mime: signature.mime };
+  } catch (error) {
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+    checkAbort(signal);
+    if (/password|destroyed/i.test(messageOf(error))) throw new Error('原件加密或无法打开；可继续核对识别文字。');
+    throw error;
+  } finally { signal?.removeEventListener('abort', cancel); pdfPage?.cleanup(); await releasePdfResources(task); }
 }
 
 export async function recognizeFile(file, { onProgress = () => {}, ocrMode = 'auto', signal, apiAvailable = false, visionAvailable = false, modelProvider = '' } = {}) {

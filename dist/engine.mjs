@@ -1,6 +1,7 @@
 /** Deterministic evidence parser. It does not claim to perform model inference. */
 import { auditRequirements, contentIdentityCandidates } from './content-audit.mjs';
-export const CONTENT_AUDIT_VERSION = '0.6';
+import { buildSemanticTasks, applySemanticAudit } from './semantic-audit.mjs';
+export const CONTENT_AUDIT_VERSION = '0.7';
 export const SAMPLE_GOAL = '根据竞赛通知核对报名材料，生成可核验的报名草稿。';
 export const SAMPLE_NOTICE = `2027校园AI应用挑战赛报名通知（虚构演示）
 本通知及相关人员、学校、联系方式均为演示数据。
@@ -45,8 +46,16 @@ function normalizeValue(key, value) {
 
 export const normalizeFieldValue = normalizeValue;
 
+/** Use one source order/identity for rules, model catalogs and revision checks. */
+export function normalizeCaseDocuments(documents = []) {
+  return (Array.isArray(documents) ? documents : []).filter(document => document && !isEmpty(document.text)).map((document, index) => ({
+    id: String(document.id ?? `document-${index + 1}`), name: String(document.name || `材料${index + 1}.txt`), text: String(document.text),
+    ...(document.quality && ['low', 'unknown', 'manual'].includes(document.quality.status) ? { quality: { status: document.quality.status } } : {}),
+  }));
+}
+
 function sourceRevision(notice, documents) {
-  const text = JSON.stringify([notice, documents.map(({ id, name, text }) => [id, name, text])]);
+  const text = JSON.stringify([notice, documents.map(({ id, name, text, quality }) => [id, name, text, quality?.status || 'unknown'])]);
   let first = 2166136261, second = 2654435769;
   for (let index = 0; index < text.length; index++) {
     first = Math.imul(first ^ text.charCodeAt(index), 16777619) >>> 0;
@@ -57,10 +66,17 @@ function sourceRevision(notice, documents) {
 }
 
 export function withContentAudit(analysis, { notice, documents, now = new Date() }) {
+  documents = normalizeCaseDocuments(documents);
   const revision = sourceRevision(notice, documents);
   analysis.requirements = auditRequirements({ requirements: analysis.requirements, documents, fieldCandidates: analysis.fieldCandidates, requiredFields: analysis.requiredFields, notice, now })
     .map(requirement => ({ ...requirement, contentRevision: `${CONTENT_AUDIT_VERSION}:${revision}:${requirement.id}` }));
   analysis.auditVersion = CONTENT_AUDIT_VERSION;
+  const catalog = buildSemanticTasks(analysis, { notice, documents });
+  return finalizeContentAudit(applySemanticAudit(analysis, catalog, null, { reason: '尚未完成模型语义核验；文字栏目存在不代表已满足通知要求。' }));
+}
+
+/** Recompute shared findings after deterministic and model semantic checks are merged. */
+export function finalizeContentAudit(analysis) {
   analysis.findings = analysis.findings.filter(finding => finding.type !== 'material-content' && !(finding.type === 'material' && analysis.requirements.find(item => item.id === finding.requirementId)?.status === 'ready'));
   for (const requirement of analysis.requirements) {
     if (!['fail', 'review'].includes(requirement.contentStatus)) continue;
@@ -78,9 +94,13 @@ export function withContentAudit(analysis, { notice, documents, now = new Date()
   return analysis;
 }
 
+export function canReviewMaterial(requirement) {
+  return requirement.contentStatus === 'review' && !(requirement.contentChecks || []).some(check => check.status === 'fail' || check.hardBlock || check.origin === 'model-judgement' && check.status === 'review');
+}
+
 export function hasMaterialReview(draft, requirement) {
   const review = draft?.materialReviews?.[requirement.id];
-  return requirement.contentStatus === 'review' && !!requirement.contentRevision && review?.contentRevision === requirement.contentRevision && typeof review.note === 'string' && review.note.trim().length >= 4 && typeof review.confirmedAt === 'string' && Number.isFinite(Date.parse(review.confirmedAt));
+  return canReviewMaterial(requirement) && !!requirement.contentRevision && review?.contentRevision === requirement.contentRevision && typeof review.note === 'string' && review.note.trim().length >= 4 && typeof review.confirmedAt === 'string' && Number.isFinite(Date.parse(review.confirmedAt));
 }
 const aliasPattern = alias => /\p{Script=Han}/u.test(alias) ? Array.from(alias).map(escapeRegExp).join('\\s*') : escapeRegExp(alias);
 
@@ -192,7 +212,7 @@ export function analyzeCase({ notice = '', documents = [], goal = '', now = new 
   goal = String(goal ?? '').trim();
   const nowDate = new Date(now);
   if (!Number.isFinite(nowDate.getTime())) throw new TypeError('now 必须是有效日期。');
-  documents = (Array.isArray(documents) ? documents : []).filter(document => document && !isEmpty(document.text)).map((document, index) => ({ id: String(document.id ?? `document-${index + 1}`), name: String(document.name || `材料${index + 1}.txt`), text: String(document.text) }));
+  documents = normalizeCaseDocuments(documents);
   const findings = [];
   const addFinding = (severity, title, detail, evidence = [], extra = {}) => findings.push({ id: `finding-${findings.length + 1}`, severity, title, detail, evidence, ...extra });
   if (!notice) addFinding('error', '尚未提供通知', '请粘贴通知原文后开始分析。');
@@ -262,6 +282,7 @@ export function verifyDraft(draft, analysis, { now = new Date() } = {}) {
   const checks = [];
   const add = (id, label, status, detail) => checks.push({ id, label, status, detail });
   if (!analysis?.validInput || !draft?.fields) return { passed: false, checks: [{ id: 'valid-input', label: '有效任务与草稿', status: 'fail', detail: '请先分析通知并生成草稿。' }], summary: '缺少有效的分析或草稿。' };
+  if (analysis.auditVersion !== CONTENT_AUDIT_VERSION) add('audit-version', '当前版本核验', 'fail', '保存的分析来自旧版本，请重新分析以执行当前内容及语义核验。');
   const nowDate = new Date(now);
   if (!Number.isFinite(nowDate.getTime())) throw new TypeError('now 必须是有效日期。');
   const fields = draft.fields;
@@ -289,7 +310,9 @@ export function verifyDraft(draft, analysis, { now = new Date() } = {}) {
     add(`attachment-${requirement.id}`, `${requirement.label}材料检查`, complete ? 'pass' : 'fail', complete ? `已找到：${requirement.matchedDocuments.map(item => item.name).join('、')}` : '缺少原始材料，请上传后重新分析；修改草稿标记不能代替文件。');
     const content = requirement.contentStatus;
     const reviewed = hasMaterialReview(draft, requirement);
-    add(`content-${requirement.id}`, `${requirement.label}内容核验`, content === 'pass' ? 'pass' : reviewed ? 'warning' : 'fail', content === 'pass' ? '已按识别文字核对材料正文及明确要求；不代表鉴定原件真实性。' : reviewed ? `已记录人工复核：${draft.materialReviews[requirement.id].note}` : content === 'review' ? '需在随附材料中对照原件填写复核说明；未复核不能导出为已核验。' : content === 'fail' ? '材料正文或身份一致性不符合要求；请修正来源后重新分析，人工确认不能覆盖此问题。' : content === 'missing' ? '缺少对应材料，无法核验正文。' : '这是旧版分析，请重新分析以执行 v0.6 内容核验。');
+    if ((requirement.contentChecks || []).some(check => check.status === 'fail' || check.hardBlock) && content !== 'fail') add(`content-integrity-${requirement.id}`, `${requirement.label}检查状态一致性`, 'fail', '材料仍有失败检查，不能通过更改汇总状态或复核记录消除。请重新分析来源材料。');
+    if (content === 'review' && !canReviewMaterial(requirement)) add(`semantic-pending-${requirement.id}`, `${requirement.label}语义核验未完成`, 'fail', '需要完成模型语义核验；请连接模型、拆分过长材料，或先校正低可信识别文字后重新分析。人工备注不能替代未完成的核验。');
+    add(`content-${requirement.id}`, `${requirement.label}内容核验`, content === 'pass' ? 'pass' : reviewed ? 'warning' : 'fail', content === 'pass' ? '已按识别文字核对当前规则及语义检查；模型判断仍需对照原文，不鉴定原件真实性。' : reviewed ? `已记录人工复核：${draft.materialReviews[requirement.id].note}` : content === 'review' ? canReviewMaterial(requirement) ? '需在随附材料中对照原件填写复核说明；未复核不能导出为已核验。' : '语义核验尚未完成，须完成模型核验或校正输入后重新分析，人工备注不能替代。' : content === 'fail' ? '材料正文、语义要求或身份一致性不符合要求；请修正来源后重新分析，人工确认不能覆盖此问题。' : content === 'missing' ? '缺少对应材料，无法核验正文。' : '这是旧版分析，请重新分析以执行当前内容核验。');
     for (const check of requirement.contentChecks || []) {
       if (check.validUntil && Number.isFinite(Date.parse(check.validUntil)) && Date.parse(check.validUntil) < nowDate.getTime()) add(`expiry-${requirement.id}-${check.id}`, `${requirement.label}有效期`, 'fail', '材料有效期截至本次核验已过，请提供有效材料后重新分析。');
     }

@@ -1,8 +1,9 @@
-import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, SAMPLE_GOAL, analyzeCase, buildDraft, verifyDraft, hasMaterialReview, CONTENT_AUDIT_VERSION } from './engine.mjs';
+import { SAMPLE_NOTICE, SAMPLE_DOCUMENTS, SAMPLE_GOAL, analyzeCase, buildDraft, verifyDraft, hasMaterialReview, canReviewMaterial, CONTENT_AUDIT_VERSION } from './engine.mjs';
 import { reconcileDraft } from './workspace-flow.mjs';
 import { saveWorkspace, loadWorkspace, clearWorkspace } from './workspace-store.mjs';
 import { appendMaterials, MATERIAL_LIMIT } from './material-collection.mjs';
 import { materialRecord } from './package-data.mjs';
+import { sourceLocation, createPreviewSession } from './source-preview.mjs';
 
 const $ = (selector) => document.querySelector(selector);
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -36,7 +37,11 @@ const paths = {
   refresh: '<path d="M20 7a9 9 0 1 0 1 8M20 3v5h-5"/>',
 };
 const icon = (name, cls = '') => `<svg class="${cls}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.file}</svg>`;
-const state = { documents: [], analysis: null, draft: null, verification: null, logs: [], dirty: false, sample: false, busy: false, apiAvailable: false, health: null, evidence: [], revision: 0, originalFiles: new Map(), noticeMaterial: null, recognitionController: null, recognitionRun: 0, selectedSource: null, sourcePreviewURL: null, connectionBusy: false, analysisController: null, modelFormInitialized: false, previousTask: null, unsaved: false, saving: false, restoring: true };
+const state = { documents: [], analysis: null, draft: null, verification: null, logs: [], dirty: false, sample: false, busy: false, apiAvailable: false, health: null, evidence: [], revision: 0, originalFiles: new Map(), noticeMaterial: null, recognitionController: null, recognitionRun: 0, selectedSource: null, sourceContext: null, connectionBusy: false, analysisController: null, modelFormInitialized: false, previousTask: null, unsaved: false, saving: false, restoring: true };
+const previewSession = createPreviewSession({
+  render: async (file, options) => (await import('./files.mjs')).renderOriginalPage(file, options),
+  createURL: (file, mime) => URL.createObjectURL(file.type === mime ? file : new Blob([file], { type: mime })),
+});
 const labels = { name: '姓名', studentId: '学号', phone: '联系电话', email: '电子邮箱', school: '学校', major: '专业', teamName: '队名' };
 const viewLabels = { workspace: '办事工作台', evidence: '证据档案', form: '演示报名表', logs: '运行记录' };
 
@@ -107,14 +112,41 @@ function renderRequirementAudit(requirement, form = false) {
   const reviewed = form && hasMaterialReview(state.draft, requirement);
   const checks = requirement.contentChecks || [];
   const candidates = requirement.candidateAudits || [];
-  return `<article class="content-audit"><div class="audit-summary"><div><strong>${escape(requirement.label)}</strong><p class="muted">${requirement.status === 'ready' ? `文件已找到 · ${requirement.matchedDocuments.length} 份` : '尚未找到对应文件'}</p></div><span class="content-status ${status}">${reviewed ? '已记录人工复核' : auditLabels[status]}</span></div>${candidates.map(candidate => `<div class="audit-candidate"><span>${escape(candidate.documentName)}</span><span class="content-status ${escape(candidate.status)}">${auditLabels[candidate.status] || '需复核'}</span></div>`).join('')}<details ${status !== 'pass' ? 'open' : ''}><summary>查看 ${checks.length} 项内容检查与依据</summary>${checks.length ? checks.map(check => `<div class="audit-check ${escape(check.status)}"><strong>${escape(check.label)}</strong><p>${escape(check.detail)}</p><div>${(check.evidence || []).map(reference => evidenceButton(reference, reference.source)).join(' ')}</div></div>`).join('') : '<p class="muted">当前分析没有内容核验记录，请重新分析。</p>'}</details>${form && status === 'review' ? `<div class="audit-actions"><label for="material-note-${escape(requirement.id)}">人工复核说明</label><textarea class="input" id="material-note-${escape(requirement.id)}" maxlength="2000" rows="2" placeholder="对照原件核实了什么，依据在哪里？至少填写4个字符。" ${state.dirty ? 'disabled' : ''}>${escape(state.draft.materialReviews?.[requirement.id]?.note || state.draft.materialReviewNotes?.[requirement.id] || '')}</textarea><button type="button" class="button secondary small" data-review-material="${escape(requirement.id)}" ${state.dirty || reviewed ? 'disabled' : ''}>${reviewed ? '已记录本次人工复核' : '确认已对照原件复核'}</button><small>来源修改并重新分析后，需再次复核；此操作不能覆盖“不符合”或身份冲突。</small></div>` : form && status === 'fail' ? '<p class="recognition-warning">请回工作台核对或修正来源材料后重新分析。修改草稿字段不能消除此问题。</p>' : ''}</article>`;
+  return `<article class="content-audit"><div class="audit-summary"><div><strong>${escape(requirement.label)}</strong><p class="muted">${requirement.status === 'ready' ? `文件已找到 · ${requirement.matchedDocuments.length} 份` : '尚未找到对应文件'}</p></div><span class="content-status ${status}">${reviewed ? '已记录人工复核' : auditLabels[status]}</span></div>${candidates.map(candidate => `<div class="audit-candidate"><span>${escape(candidate.documentName)}</span><span class="content-status ${escape(candidate.status)}">${auditLabels[candidate.status] || '需复核'}</span></div>`).join('')}<details ${status !== 'pass' ? 'open' : ''}><summary>查看 ${checks.length} 项内容检查与依据</summary>${checks.length ? checks.map(check => `<div class="audit-check ${escape(check.status)}"><strong>${escape(check.label)}</strong><p>${escape(check.detail)}</p><div>${(check.evidence || []).map(reference => evidenceButton(reference, reference.source)).join(' ')}</div></div>`).join('') : '<p class="muted">当前分析没有内容核验记录，请重新分析。</p>'}</details>${form && status === 'review' && canReviewMaterial(requirement) ? `<div class="audit-actions"><label for="material-note-${escape(requirement.id)}">人工复核说明</label><textarea class="input" id="material-note-${escape(requirement.id)}" maxlength="2000" rows="2" placeholder="对照原件核实了什么，依据在哪里？至少填写4个字符。" ${state.dirty ? 'disabled' : ''}>${escape(state.draft.materialReviews?.[requirement.id]?.note || state.draft.materialReviewNotes?.[requirement.id] || '')}</textarea><button type="button" class="button secondary small" data-review-material="${escape(requirement.id)}" ${state.dirty || reviewed ? 'disabled' : ''}>${reviewed ? '已记录本次人工复核' : '确认已对照原件复核'}</button><small>来源修改并重新分析后，需再次复核；此操作不能覆盖“不符合”或身份冲突。</small></div>` : form && status === 'review' ? '<p class="recognition-warning">语义核验尚未完成。请连接模型、拆分过长材料，或先核对低可信识别文字后重新分析；人工备注不能替代此步骤。</p>' : form && status === 'fail' ? '<p class="recognition-warning">请回工作台核对或修正来源材料后重新分析。修改草稿字段不能消除此问题。</p>' : ''}</article>`;
 }
+function renderConflictComparisons(analysis, field = null) {
+  const conflicts = (analysis?.conflicts || []).filter(conflict => !field || conflict.field === field);
+  return conflicts.map(conflict => {
+    const critical = ['name', 'studentId', 'school'].includes(conflict.field);
+    const candidates = analysis.fieldCandidates?.[conflict.field] || [];
+    return `<section class="conflict-comparison" aria-label="${escape(conflict.label)}来源对照"><div class="conflict-comparison-heading"><strong>${escape(conflict.label)} · 来源对照</strong><span class="status-badge conflict">${conflict.values.length} 个不同值</span></div><p>${critical ? '姓名、学号和学校冲突需核对并修正来源材料，修改草稿不能消除身份矛盾。' : '请逐项核对来源，再在草稿确认本次使用的联系信息。'}</p><div class="conflict-columns">${conflict.values.map(value => {
+      const references = candidates.filter(candidate => candidate.value === value).map(candidate => candidate.evidence);
+      const evidence = references.length ? references : (conflict.evidence || []).filter(reference => String(reference.quote || '').includes(value));
+      const distinct = evidence.filter((reference, index, all) => all.findIndex(item => item.source === reference.source && item.line === reference.line && item.quote === reference.quote) === index);
+      return `<article class="conflict-value"><strong>${escape(value)}</strong>${distinct.length ? distinct.map(reference => `<div class="conflict-source"><small>${escape(reference.source)} · 第${Number(reference.line) || 1}行</small><blockquote>${escape(String(reference.quote || '').slice(0, 250))}</blockquote>${evidenceButton(reference, '定位这份原文')}</div>`).join('') : '<p class="muted">旧分析缺少逐值来源，请重新分析后定位。</p>'}</article>`;
+    }).join('')}</div></section>`;
+  }).join('');
+}
+function renderSemanticAudit() {
+  const region = $('#semanticAuditRegion'), audit = state.analysis?.semanticAudit;
+  region.hidden = !audit || audit.status === 'not_applicable';
+  if (region.hidden) { region.replaceChildren(); return; }
+  const verdicts = { supported: '支持要求', contradicted: '存在矛盾或答非所问', insufficient: '正文证据不足', review: '尚未完成' };
+  region.innerHTML = `<div class="semantic-heading"><div><h3>带证据的语义核验</h3><p class="muted">逐条对照通知与候选正文。模型结论仍需核对；未完成语义核验不能用备注代替。</p></div><span class="content-status ${escape(audit.status)}">${state.dirty ? '来源已改，等待重分析' : audit.status === 'pass' ? '模型判断支持' : audit.status === 'fail' ? '发现不满足要求的内容' : '语义核验待完成'}</span></div>${state.dirty ? '<p class="recognition-warning">以下为旧分析，依据定位已暂停。请重新分析当前材料。</p>' : ''}${(audit.tasks || []).map(task => {
+    const judgement = task.modelJudgement, materialRefs = (judgement?.evidence || []).filter(ref => !['通知', '通知原文', '竞赛通知'].includes(ref.source));
+    const checkStatus = task.hardBlock ? 'fail' : task.semanticStatus === 'supported' ? 'pass' : 'review';
+    return `<article class="semantic-task ${checkStatus}"><div class="audit-summary"><strong>${escape(task.documentName)} · ${escape(task.kind === 'goal' ? '项目目标' : '技术方案')}</strong><span class="content-status ${checkStatus}">${escape(verdicts[judgement?.status || task.semanticStatus] || '尚未完成')}</span></div><div class="semantic-comparison"><div><small>通知要求</small><blockquote>${escape(task.obligation)}</blockquote>${(task.noticeEvidenceIds || []).length ? (task.evidence || []).filter(ref => ref.source === '通知原文').slice(0, 2).map(ref => evidenceButton(ref, `通知 · 第${ref.line}行`)).join(' ') : ''}</div><div><small>引用的材料正文</small>${materialRefs.length ? materialRefs.slice(0, 3).map(ref => `<blockquote>${escape(ref.quote)}</blockquote>${evidenceButton(ref, `${ref.source} · 第${ref.line}行`)}`).join('') : '<p class="muted">未获得有效的模型正文引用。</p>'}</div></div><p>${escape(task.detail)}</p>${judgement && judgement.status !== task.semanticStatus ? `<small class="muted">最终保守处理：${escape(verdicts[task.semanticStatus] || task.semanticStatus)}。</small>` : ''}${!judgement ? '<small class="muted">尚无已验证来源绑定的模型判断，请连接模型、处理覆盖提示或校正识别文字后重试。</small>' : '<small class="muted">已核对引用来源与位置；引用可定位不代表模型语义判断必然正确。</small>'}</article>`;
+  }).join('')}${(audit.coverage?.issues || []).length ? `<p class="recognition-warning">${audit.coverage.issues.map(issue => escape(issue.detail)).join('；')}</p>` : ''}`;
+}
+
 function renderAnalysis() {
   const a = state.analysis; if (!a) return;
   state.evidence = [];
   const reqs = a.requirements.map(requirement => renderRequirementAudit(requirement)).join('');
   const findings = a.findings.map((f) => `<div class="finding ${escape(f.severity)}"><span class="finding-icon">${icon(f.severity === 'error' ? 'alert' : 'info')}</span><div class="finding-body"><strong>${escape(f.title)}</strong><p>${escape(f.detail)}</p><div>${(f.evidence || []).slice(0, 3).map((e) => evidenceButton(e, e.source)).join(' ')}</div></div></div>`).join('');
   $('#analysisResult').innerHTML = `<div class="analysis-summary"><span>${icon('sparkles')}</span><div><strong>${escape(a.title)}</strong><p>${escape(a.summary)}</p></div></div>${a.deadline ? `<div class="notice-meta"><span class="muted">截止时间（北京时间）</span><span class="status-badge ${a.deadlineExpired ? 'missing' : 'ready'}">${escape(a.deadline)}</span></div>` : ''}<div class="requirement-list">${reqs || '<p class="muted">未识别到明确材料清单，请人工核对原文。</p>'}</div>${findings ? `<div class="section-divider"></div><div class="finding-list">${findings}</div>` : '<div class="finding info"><span class="finding-icon">' + icon('check-circle') + '</span><div class="finding-body"><strong>当前规则未发现问题</strong><p>请继续生成草稿，核对字段和材料内容。</p></div></div>'}${a.modelSuggestions?.length ? `<div class="section-divider"></div><h3>模型辅助建议 · 待人工核对</h3><ul>${a.modelSuggestions.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>` : ''}${a.modelWarning ? `<p class="engine-note">${escape(a.modelWarning)}</p>` : ''}`;
+  const comparisons = renderConflictComparisons(a);
+  if (comparisons) $('#analysisResult .requirement-list').insertAdjacentHTML('afterend', comparisons);
   $('#analysisFooter').hidden = false; $('#createDraft').disabled = !a.validInput || state.dirty;
   $('#analysisSubtitle').textContent = state.dirty ? '材料已更新，旧结果仅供参考；重新分析后可查看最新内容核验。' : '文件已找到和内容核验分开展示；点击依据定位原文。';
   const guidance = document.createElement('div'); guidance.className = 'next-actions';
@@ -122,9 +154,13 @@ function renderAnalysis() {
   const contentIssues = a.requirements.filter(item => ['fail', 'review'].includes(item.contentStatus));
   guidance.innerHTML = state.dirty ? `<strong>下一步：重新分析最新材料</strong><p>旧依据已暂停定位，避免指向修改后的不同内容。</p><button class="button secondary small" data-run-analysis>重新分析</button>` : `<strong>下一步：${missing.length ? `补齐 ${missing.length} 项材料` : a.conflicts?.length ? '确认信息冲突' : '生成并核对草稿'}</strong><p>${missing.length ? missing.map((item) => escape(item.label)).join('、') + ' 尚未找到；已有的手动填写会在重新分析后保留。' : '草稿可以手动修改；核验后导出材料包。'}</p><div class="heading-actions">${missing.length ? `<button class="button secondary small" data-focus-materials>添加缺失材料</button>${state.sample && !state.documents.some((d) => d.id === 'sample-proof') ? '<button class="button ghost small" data-complete-sample>补齐示例证明</button>' : ''}` : ''}<button class="button primary small" data-create-draft>${a.conflicts?.length ? '到草稿处理冲突' : state.draft ? '继续填写草稿' : '生成报名草稿'}</button></div>`;
   $('#analysisResult').prepend(guidance);
-  if (!state.dirty && !missing.length && contentIssues.length) { guidance.querySelector('strong').textContent = `下一步：处理 ${contentIssues.length} 项内容核验问题`; guidance.querySelector('p').textContent = '不符合项需修正来源；待复核项可在草稿的随附材料中填写人工复核说明。'; }
-  $('#resultEngine').textContent = a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理 + 规则核验' : '规则检查 + 模型建议') : '规则解析 · 未调用大模型';
-  $('#engineBadge').innerHTML = `<span class="status-dot"></span>${state.dirty ? '材料已改 · 等待重分析' : a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理' : '模型辅助解析') : '规则解析'}`;
+  if (!state.dirty && !missing.length && contentIssues.length) {
+    const semanticPending = contentIssues.some(item => (item.contentChecks || []).some(check => check.origin === 'model-judgement' && check.status === 'review'));
+    guidance.querySelector('strong').textContent = `下一步：处理 ${contentIssues.length} 项内容核验问题`;
+    guidance.querySelector('p').textContent = `${contentIssues.some(item => item.contentStatus === 'fail') ? '不符合项需修正来源后重新分析。' : ''}${semanticPending ? '语义核验尚未完成，请连接模型、拆分过长材料或校正低可信识别文字后重新分析；人工备注不能替代。' : ''}${contentIssues.some(canReviewMaterial) ? '可人工复核的材料可在草稿的随附材料中填写复核说明。' : ''}`;
+  }
+  $('#resultEngine').textContent = a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理 + 规则核验' : '规则检查 + 模型建议') : '规则预检 · 未调用大模型';
+  $('#engineBadge').innerHTML = `<span class="status-dot"></span>${state.dirty ? '材料已改 · 等待重分析' : a.engine === 'hybrid' ? (a.provider === 'ollama' ? '本地千问真实推理' : '模型辅助解析') : '规则预检 · 未调用模型'}`;
   const modelEvidence = a.modelEvidence || [];
   if (a.modelSummary || a.modelSuggestions?.length) {
     const extra = document.createElement('div'); extra.className = 'model-result';
@@ -133,30 +169,32 @@ function renderAnalysis() {
     $('#analysisResult').append(extra);
   }
   $('#evidenceCount').textContent = a.evidence.length + modelEvidence.length;
-  renderStats(); renderProgress();
+  renderSemanticAudit(); renderStats(); renderProgress();
 }
 async function runAnalysis() {
   if (state.restoring) { toast('正在恢复保存的进度，请稍候。'); return; }
   if (state.busy || state.recognitionController) { toast('请等待当前任务完成，或取消材料识别。'); return; }
   if (!$('#notice').value.trim()) { toast('请先粘贴或导入通知原文。'); $('#notice').focus(); return; }
-  state.busy = true; state.analysisController = new AbortController(); $('#cancelAnalysis').hidden = false; const button = $('#analysisButton'); button.disabled = true; button.innerHTML = `${icon('refresh', 'spin')}<span>正在分析</span>`;
+  const rulesOnly = $('#rulesOnlyPrecheck').checked;
+  state.busy = true; state.analysisController = new AbortController(); $('#cancelAnalysis').hidden = rulesOnly; $('#rulesOnlyPrecheck').disabled = true; const button = $('#analysisButton'); button.disabled = true; button.innerHTML = `${icon('refresh', 'spin')}<span>${rulesOnly ? '正在规则预检' : '正在分析'}</span>`;
   updateMaterialReviewControls();
   $('#analysisProgress').hidden = false;
   const started = Date.now();
   const updateWait = () => {
     const seconds = Math.floor((Date.now() - started) / 1000);
     $('#analysisElapsed').textContent = `已等待 ${seconds} 秒`;
-    const message = !state.health?.modelConfigured ? '正在提取通知要求并执行规则检查。' : seconds < 15 ? `正在等待${state.health.provider === 'ollama' ? '本地千问' : '模型'}理解材料并返回原文依据。` : seconds < 60 ? '模型仍在处理；首次加载本地模型可能较慢，可取消等待。' : '仍在等待模型返回，已上传材料会保留。你可以取消后重试。';
+    const message = rulesOnly ? '仅执行本机规则预检，不调用模型；明确的目标与方案语义要求仍待核验。' : !state.health?.modelConfigured ? '正在提取通知要求并执行规则检查。' : seconds < 15 ? `正在等待${state.health.provider === 'ollama' ? '本地千问' : '模型'}理解材料并返回原文依据。` : seconds < 60 ? '模型仍在处理；首次加载本地模型可能较慢，可取消等待。' : '仍在等待模型返回，已上传材料会保留。你可以取消后重试。';
     if ($('#analysisStage').textContent !== message) $('#analysisStage').textContent = message;
   };
   updateWait(); const waitTimer = setInterval(updateWait, 1000);
   focusSection('#analysisProgress');
   collectDraft(); const previousAnalysis = state.analysis;
-  const input = { notice: $('#notice').value, goal: $('#goal').value, documents: state.documents.map(({ id, name, text }) => ({ id, name, text })) };
+  const input = { notice: $('#notice').value, goal: $('#goal').value, documents: state.documents.map(material => ({ id: material.id, name: material.name, text: material.text, quality: { status: material.edited ? 'manual' : material.pages?.some(page => typeof page.confidence === 'number' && Number.isFinite(page.confidence) && page.confidence < 65) || [...(material.warnings || []), ...(material.pages || []).flatMap(page => page.warnings || [])].some(warning => /低置信|置信度较低|无法辨认/.test(warning)) ? 'low' : 'unknown' } })) };
   const revision = state.revision;
   try {
     let result;
-    if (state.apiAvailable) {
+    if (rulesOnly) result = analyzeCase(input);
+    else if (state.apiAvailable) {
       const response = await fetch('/api/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input), signal: AbortSignal.any([state.analysisController.signal, AbortSignal.timeout(200000)]) });
       const data = await response.json(); if (!response.ok) throw new Error(data.error || '分析服务请求失败'); result = data;
     } else { result = analyzeCase(input); }
@@ -166,11 +204,11 @@ async function runAnalysis() {
     state.dirty = false; state.draft = previousDraft ? reconcileDraft(result, previousDraft, previousAnalysis) : null; state.verification = null; changed();
     $('#caseBadge').textContent = state.sample ? '演示任务' : '当前任务';
     renderAnalysis(); renderForm();
-    log('完成材料分析', `${state.analysis.requirements.length} 项材料要求，${state.analysis.evidence.length} 条证据；${state.analysis.engine === 'hybrid' ? (state.analysis.provider === 'ollama' ? '本地千问真实推理' : '模型辅助') : '规则解析'}。`);
+    log('完成材料分析', `${state.analysis.requirements.length} 项材料要求，${state.analysis.evidence.length} 条证据；${state.analysis.engine === 'hybrid' ? (state.analysis.provider === 'ollama' ? '本地千问真实推理' : '模型辅助') : '规则预检，未调用模型'}。`);
     toast(previousDraft ? `分析完成，已保留人工填写字段；材料复核需按新结果确认${state.draft.pendingConfirmations.length ? '，来源变化的字段也需确认' : ''}。` : '分析完成，请按“下一步”处理材料或生成草稿。');
     focusSection('#analysisTitle');
   } catch (error) { const cancelled = state.analysisController?.signal.aborted; toast(cancelled ? '已取消等待，未采用未完成的推理结果。' : `分析失败：${error.message}`); log(cancelled ? '取消分析等待' : '分析失败', cancelled ? '后台本地模型可能仍在结束当前任务。' : error.message); }
-  finally { clearInterval(waitTimer); $('#analysisProgress').hidden = true; state.analysisController = null; $('#cancelAnalysis').hidden = true; state.busy = false; updateMaterialReviewControls(); button.disabled = false; button.innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`; }
+  finally { clearInterval(waitTimer); $('#analysisProgress').hidden = true; state.analysisController = null; $('#cancelAnalysis').hidden = true; $('#rulesOnlyPrecheck').disabled = false; state.busy = false; updateMaterialReviewControls(); button.disabled = false; button.innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`; }
 }
 function focusSection(selector) { const node = $(selector); if (!node) return; node.tabIndex = -1; node.focus({ preventScroll: true }); node.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
 function snapshotTask() {
@@ -178,6 +216,7 @@ function snapshotTask() {
   return { snapshot: structuredClone({ version: 2, notice: $('#notice').value, goal: $('#goal').value, documents: state.documents, noticeMaterial: state.noticeMaterial, analysis: state.analysis, draft: state.draft, sample: state.sample, dirty: state.dirty, logs: state.logs, revision: state.revision }), originals: new Map(state.originalFiles), unsaved: state.unsaved };
 }
 function applyTask(task) {
+  disposeSourcePreview();
   const snapshot = task.snapshot;
   Object.assign(state, { documents: snapshot.documents || [], noticeMaterial: snapshot.noticeMaterial || null, analysis: snapshot.analysis || null, draft: snapshot.draft || null, sample: !!snapshot.sample, dirty: !!snapshot.dirty, logs: snapshot.logs || [], verification: null, originalFiles: new Map(task.originals || []), revision: state.revision + 1 });
   if (state.analysis && state.analysis.auditVersion !== CONTENT_AUDIT_VERSION) state.dirty = true;
@@ -190,7 +229,7 @@ function applyTask(task) {
   $('#evidenceCount').textContent = '0'; state.evidence = [];
   $('#analysisButton').innerHTML = `${icon('sparkles')}<span>${state.analysis ? '重新分析' : '开始分析'}</span>`;
   $('#startGuide').hidden = !!(snapshot.notice || snapshot.goal || state.documents.length);
-  if (state.analysis) renderAnalysis();
+  if (state.analysis) renderAnalysis(); else renderSemanticAudit();
   renderDocuments(); renderProgress(); renderForm(); renderLogs(); renderModelState();
 }
 function switchTask(sample = false) {
@@ -216,22 +255,66 @@ async function chooseImportTask() {
 }
 function showSource(evidence) {
   if (!evidence) return;
+  disposeSourcePreview();
   const source = String(evidence.source || '通知原文');
-  const document = state.documents.find((d) => d.name === source);
-  const material = document || (/通知/.test(source) ? state.noticeMaterial : null);
-  state.selectedSource = document ? { type: 'document', id: document.id } : /通知/.test(source) ? { type: 'notice' } : null;
-  const text = document?.text ?? (/通知/.test(source) ? $('#notice').value : evidence.quote || '未找到此来源文本。');
+  const sourceDocument = state.documents.find((d) => d.name === source);
+  const material = sourceDocument || (/通知/.test(source) ? state.noticeMaterial : null);
+  state.selectedSource = sourceDocument ? { type: 'document', id: sourceDocument.id } : /通知/.test(source) ? { type: 'notice' } : null;
+  const text = sourceDocument?.text ?? (/通知/.test(source) ? $('#notice').value : evidence.quote || '未找到此来源文本。');
   const lines = text.split(/\r?\n/); const line = Math.max(1, Number(evidence.line) || 1);
-  const page = pageForLine(material, line);
-  $('#sourceTitle').textContent = source; $('#sourceDescription').textContent = `${page ? `第 ${page.page} 页 · ` : ''}第 ${line} 行 · ${material ? materialMethod(material) : '原始文本'}${evidence.quote ? ' · 高亮为检查依据' : ''}`;
+  const location = sourceLocation(material, evidence, text);
+  $('#sourceTitle').textContent = source; $('#sourceDescription').textContent = `第 ${line} 行 · ${material ? materialMethod(material) : '原始文本'}${evidence.quote ? ' · 下方文字高亮为检查依据' : ''}`;
   $('#sourceContent').innerHTML = lines.map((content, i) => `<div class="source-line ${i + 1 === line ? 'highlight' : ''}"><span class="line-number">${i + 1}</span><span class="line-content">${escape(content) || ' '}</span></div>`).join('');
   $('#editSourceButton').hidden = !state.selectedSource;
-  if (state.sourcePreviewURL) URL.revokeObjectURL(state.sourcePreviewURL);
-  state.sourcePreviewURL = null; $('#sourcePreview').replaceChildren(); $('#sourcePreview').hidden = true;
-  const file = document ? state.originalFiles.get(document.id) : state.originalFiles.get('notice');
-  if (file && /^image\//.test(file.type)) { const image = new Image(); state.sourcePreviewURL = URL.createObjectURL(file); image.src = state.sourcePreviewURL; image.alt = `${source}原始图片`; $('#sourcePreview').append(image); $('#sourcePreview').hidden = false; }
-  $('#sourceDialog').showModal();
+  const file = sourceDocument ? state.originalFiles.get(sourceDocument.id) : state.selectedSource?.type === 'notice' ? state.originalFiles.get('notice') : null;
+  const canPreview = file && ['pdf', 'image'].includes(material?.kind);
+  $('#sourcePreview').hidden = !canPreview;
+  if (canPreview) {
+    state.sourceContext = { file, material, location, source, page: location.page, pageCount: Number(material.pageCount) || 1, zoom: 100 };
+    $('#sourceZoom').value = '100'; $('#sourcePreviewSheet').style.width = '100%';
+    void displaySourcePage(location.page);
+  } else $('#sourceDescription').textContent += ` · ${material?.kind === 'pdf' || material?.kind === 'image' ? '原件未保留，仅可核对识别文字；请恢复原件。' : location.reason}`;
+  if (!$('#sourceDialog').open) $('#sourceDialog').showModal();
   requestAnimationFrame(() => { const content = $('#sourceContent'), highlight = $('#sourceContent .highlight'); content.scrollTop = highlight ? highlight.offsetTop - content.offsetTop - content.clientHeight / 2 : 0; });
+}
+function disposeSourcePreview() {
+  previewSession.dispose(); state.sourceContext = null;
+  $('#sourcePreviewSheet')?.replaceChildren();
+  const link = $('#sourceOpenOriginal'); if (link) { link.hidden = true; link.removeAttribute('href'); }
+}
+async function displaySourcePage(number) {
+  const context = state.sourceContext; if (!context) return;
+  context.page = Math.min(context.pageCount, Math.max(1, Math.trunc(Number(number)) || 1));
+  $('#sourcePage').value = String(context.page); $('#sourcePage').max = String(context.pageCount);
+  $('#sourcePageCount').textContent = `/ ${context.pageCount}`;
+  $('#sourcePrevPage').disabled = context.page <= 1; $('#sourceNextPage').disabled = context.page >= context.pageCount;
+  $('#sourcePreviewStatus').textContent = `正在渲染原件第 ${context.page} 页…`;
+  $('#sourcePreviewSheet').replaceChildren(); $('#sourceOpenOriginal').hidden = true;
+  try {
+    const result = await previewSession.show(context.file, { page: context.page });
+    if (!result || state.sourceContext !== context || !$('#sourceDialog').open) return;
+    context.page = result.page; context.pageCount = result.pageCount;
+    $('#sourcePage').value = String(result.page); $('#sourcePage').max = String(result.pageCount);
+    $('#sourcePageCount').textContent = `/ ${result.pageCount}`;
+    $('#sourcePrevPage').disabled = result.page <= 1; $('#sourceNextPage').disabled = result.page >= result.pageCount;
+    const location = context.location;
+    const samePage = result.page === location.page;
+    const matchingRatio = location.width > 0 && location.height > 0 && Math.abs((location.width / location.height) / (result.canvas.width / result.canvas.height) - 1) < 0.02;
+    const boxes = samePage && matchingRatio ? location.boxes : [];
+    const sheet = $('#sourcePreviewSheet'); sheet.style.width = `${context.zoom}%`;
+    result.canvas.setAttribute('role', 'img'); result.canvas.setAttribute('aria-label', `${context.source}原件第${result.page}页${boxes.length ? '，检查依据已高亮' : ''}`);
+    sheet.append(result.canvas);
+    for (const box of boxes) {
+      const marker = document.createElement('span'); marker.className = 'source-box';
+      Object.assign(marker.style, { left: `${box.x * 100}%`, top: `${box.y * 100}%`, width: `${box.width * 100}%`, height: `${box.height * 100}%` });
+      marker.title = `第${location.line}行对应原件文字范围`; marker.setAttribute('aria-hidden', 'true'); sheet.append(marker);
+    }
+    $('#sourcePreviewStatus').textContent = !samePage ? `当前第${result.page}页；所选检查依据位于第${location.page}页。` : location.boxes.length && !matchingRatio ? '页面尺寸与定位记录不一致，已安全退回页级对照。' : `第${result.page}页 · ${location.reason}`;
+    const open = $('#sourceOpenOriginal'); open.href = result.originalURL + (result.mime === 'application/pdf' ? `#page=${result.page}` : ''); open.hidden = false;
+  } catch (error) {
+    if (state.sourceContext !== context) return;
+    $('#sourcePreviewStatus').textContent = `原件预览不可用：${String(error.message || '无法渲染')} 下方识别文字仍可核对。`;
+  }
 }
 function renderEvidence() {
   if (state.dirty && state.analysis) { $('#evidenceList').innerHTML = '<div class="card"><div class="empty-state"><h3>材料已修改，依据等待更新</h3><p>旧引用的行号可能已变化，请重新分析后查看最新依据。</p><button class="button primary" data-go="workspace">回工作台重新分析</button></div></div>'; return; }
@@ -254,7 +337,7 @@ function renderForm() {
     const required = state.analysis?.requiredFields?.includes(key);
     const pending = state.draft.pendingConfirmations?.includes(key);
     return `<div class="field ${key === 'teamName' ? 'full' : ''}"><label for="draft-${key}">${label}${required ? ' <span class="required">*</span>' : ''}</label><span class="status-badge pending field-manual" data-manual="${key}" ${state.draft.manualOverrides?.includes(key) ? '' : 'hidden'}>人工确认</span><input id="draft-${key}" class="input ${conflicts || pending ? 'has-conflict' : ''}" aria-describedby="hint-${key}" name="${key}" type="${key === 'email' ? 'email' : 'text'}" ${key === 'phone' ? 'inputmode="tel"' : ''} maxlength="300" value="${escape(state.draft.fields[key])}" ${required ? 'required' : ''}><small class="field-hint" id="hint-${key}">${criticalConflict ? `来源材料中的${label}存在矛盾，请更正原材料后重新分析；选择草稿值不能消除身份冲突。` : pending ? '已保留上次人工填写；材料来源发生变化，请重新确认。' : conflicts ? `材料存在多个值：${escape(conflicts.values.join(' / '))}。请确认最终使用的值。` : state.analysis?.fieldEvidence?.[key]?.[0] ? `来源：${escape(state.analysis.fieldEvidence[key][0].source)}` : '当前材料未提供，可人工补充'}</small>${!criticalConflict && (conflicts || pending) ? `<button type="button" class="evidence-link" data-confirm="${key}">确认使用当前${label}</button>` : ''}</div>`;
-  }).join('');
+  }).join('') + (state.analysis?.conflicts?.length ? `<div class="full">${renderConflictComparisons(state.analysis)}</div>` : '');
   for (const key of Object.keys(labels)) updateFieldConfirmation(key);
   $('#draftAttachments').innerHTML = state.analysis.requirements.map(requirement => renderRequirementAudit(requirement, true)).join('') || '<p class="muted">未提取到材料清单，需人工确认。</p>';
   updateMaterialReviewControls(); renderVerification();
@@ -415,13 +498,14 @@ function makeZip(entries) {
 }
 async function exportPackage() {
   const verification = verifyApplication(); if (!verification) return;
-  const task = snapshotTask(), { draft, analysis, documents, notice } = task.snapshot, originals = task.originals;
+  const task = snapshotTask(), { draft, analysis, documents, notice, noticeMaterial } = task.snapshot, originals = task.originals;
   const button = $('#exportPackage'); button.disabled = true;
   try {
     const format = (value) => JSON.stringify(value, null, 2);
     const safe = (name) => name.replace(/[\\/:*?"<>|\x00-\x1F]/g, '_');
     const missingOriginals = documents.filter((doc) => ['pdf', 'image'].includes(doc.kind) && !originals.has(doc.id)).map((doc) => doc.name);
-    const entries = [ ['报名草稿.json', format(draft)], ['核验报告.json', format(verification)], ['证据索引.json', format([...(analysis.evidence || []), ...(analysis.modelEvidence || [])])], ['内容核验报告.json', format({ auditVersion: analysis.auditVersion, summary: analysis.auditSummary, requirements: analysis.requirements, materialReviews: draft.materialReviews || {} })], ['通知识别文本.txt', notice], ['材料清单.txt', `知行桥 · ${draft.title}\n${verification.passed ? '当前规则核验通过，仍需人工确认材料内容。' : '待处理草稿：核验未通过，请处理后再正式提交。'}\n\n${draft.attachments.map((a) => `${a.status === 'ready' ? '[已找到]' : '[缺失]'} ${a.name}: ${a.documents.join('、')}`).join('\n')}\n\n此包来自演示系统，未向外部报名网站提交。\n${missingOriginals.length ? '以下材料仅含识别文本，原件尚未恢复：' + missingOriginals.join('、') : '已包含本任务当前保存的上传原件。'}`] ];
+    const entries = [ ['报名草稿.json', format(draft)], ['核验报告.json', format(verification)], ['证据索引.json', format([...(analysis.evidence || []), ...(analysis.modelEvidence || [])])], ['内容核验报告.json', format({ auditVersion: analysis.auditVersion, summary: analysis.auditSummary, requirements: analysis.requirements, materialReviews: draft.materialReviews || {} })], ['语义核验报告.json', format({ semanticAudit: analysis.semanticAudit, modelRole: analysis.modelRole, materialReviews: draft.materialReviews || {} })], ['通知识别文本.txt', notice], ['材料清单.txt', `知行桥 · ${draft.title}\n${verification.passed ? '当前规则核验通过，仍需人工确认材料内容。' : '待处理草稿：核验未通过，请处理后再正式提交。'}\n\n${draft.attachments.map((a) => `${a.status === 'ready' ? '[已找到]' : '[缺失]'} ${a.name}: ${a.documents.join('、')}`).join('\n')}\n\n此包来自演示系统，未向外部报名网站提交。\n${missingOriginals.length ? '以下材料仅含识别文本，原件尚未恢复：' + missingOriginals.join('、') : '已包含本任务当前保存的上传原件。'}`] ];
+    if (noticeMaterial) entries.push(['通知来源记录.json', format(materialRecord(noticeMaterial))]);
     const noticeFile = originals.get('notice');
     if (noticeFile) entries.push([`原始通知/${safe(noticeFile.name)}`, new Uint8Array(await noticeFile.arrayBuffer())]);
     for (const [index, doc] of documents.entries()) {
@@ -459,7 +543,7 @@ document.addEventListener('click', (event) => {
     if (state.busy || state.recognitionController) { toast('正在处理材料，请等待完成后复核。'); return; }
     if (state.dirty || !state.draft) { toast('请先重新分析最新材料。'); return; }
     const requirement = state.analysis.requirements.find(item => item.id === materialReview.dataset.reviewMaterial);
-    if (!requirement || requirement.contentStatus !== 'review') { toast('此项不能通过人工复核覆盖，请修正来源。'); return; }
+    if (!requirement || !canReviewMaterial(requirement)) { toast('此项不能通过人工复核覆盖，请完成语义核验或修正来源。'); return; }
     const note = $(`#material-note-${requirement.id}`).value.trim();
     if (note.length < 4) { toast('请填写至少4个字符的复核说明。'); $(`#material-note-${requirement.id}`).focus(); return; }
     collectDraft(); state.draft.materialReviews ||= {}; state.draft.materialReviewNotes ||= {};
@@ -479,7 +563,7 @@ document.addEventListener('click', (event) => {
   const evidence = event.target.closest('[data-evidence]'); if (evidence && !state.dirty) showSource(state.evidence[Number(evidence.dataset.evidence)]);
   const doc = event.target.closest('[data-document]'); if (doc) showSource({ source: state.documents[Number(doc.dataset.document)].name, line: 1 });
   const remove = event.target.closest('[data-remove]'); if (remove) { const [removed] = state.documents.splice(Number(remove.dataset.remove), 1); state.originalFiles.delete(removed.id); invalidate(); renderDocuments(); renderProgress(); log('移除材料', removed.name); }
-  const localModel = event.target.closest('[data-local-model]'); if (localModel && state.health?.localAvailable) { $('#modelProvider').value = 'ollama'; configureProviderFields(true); $('#modelName').value = localModel.dataset.localModel; $('#visionModelName').value = localModel.dataset.localModel; }
+  const localModel = event.target.closest('[data-local-model]'); if (localModel && state.health?.localAvailable) { $('#modelProvider').value = 'ollama'; configureProviderFields(true); if (localModel.dataset.localBaseUrl) $('#modelBaseURL').value = localModel.dataset.localBaseUrl; $('#modelName').value = localModel.dataset.localModel; $('#visionModelName').value = localModel.dataset.localModel; }
   const confirm = event.target.closest('[data-confirm]'); if (confirm) { collectDraft(); markManual(confirm.dataset.confirm); log('人工确认字段', `${labels[confirm.dataset.confirm]}：${state.draft.fields[confirm.dataset.confirm]}`); toast('已记录人工确认。'); }
 });
 $('#analysisButton').addEventListener('click', runAnalysis);
@@ -550,7 +634,15 @@ $('#editDocumentForm').addEventListener('submit', (event) => {
   else { const material = state.documents.find((d) => d.id === selected.id); if (!material) { toast('材料已移除。'); return; } Object.assign(material, { text, pages: [], edited: true }); }
   invalidate(); renderDocuments(); $('#editDocumentDialog').close(); log('人工校正识别文本', $('#editDocumentName').textContent); toast('校正已保存，请重新分析最新材料。');
 });
-$('#sourceDialog').addEventListener('close', () => { if (state.sourcePreviewURL) { URL.revokeObjectURL(state.sourcePreviewURL); state.sourcePreviewURL = null; } });
+$('#sourceDialog').addEventListener('close', disposeSourcePreview);
+$('#sourcePrevPage').addEventListener('click', () => { if (state.sourceContext) void displaySourcePage(state.sourceContext.page - 1); });
+$('#sourceNextPage').addEventListener('click', () => { if (state.sourceContext) void displaySourcePage(state.sourceContext.page + 1); });
+$('#sourcePage').addEventListener('change', () => { if (state.sourceContext) void displaySourcePage($('#sourcePage').value); });
+$('#sourceZoom').addEventListener('change', () => {
+  if (!state.sourceContext) return;
+  state.sourceContext.zoom = Math.min(200, Math.max(50, Number($('#sourceZoom').value) || 100));
+  $('#sourcePreviewSheet').style.width = `${state.sourceContext.zoom}%`;
+});
 
 function configureProviderFields(useDefaults = false) {
   const provider = $('#modelProvider').value;
@@ -561,7 +653,7 @@ function configureProviderFields(useDefaults = false) {
   $('#modelKeyHint').textContent = local ? '本地模型无需 API Key。应用服务端通过本机回环地址连接 Ollama；首次加载模型可能需要较长时间。' : '密钥仅用于连接测试及模型请求，不写入浏览器本地存储；成功后输入框会清空。会话由服务端加密保存，8小时后失效。';
   $('#modelRoutingNote').textContent = local ? '选用本地千问时，当前材料由本机模型处理，不发往云端。连接测试只验证文本推理；视觉能力将在实际图片识别时验证。' : '模型模式会将当前材料发送至你配置的服务。视觉能力将在首次图片识别时实际验证；文本连通不代表视觉识别已通过测试。';
   if (useDefaults) {
-    $('#modelBaseURL').value = local ? 'http://127.0.0.1:11434' : provider === 'qwen' ? 'https://dashscope.aliyuncs.com/compatible-mode/v1' : provider === 'openai' ? 'https://api.openai.com/v1' : '';
+    $('#modelBaseURL').value = local ? state.health?.localBaseURL || 'http://127.0.0.1:11434' : provider === 'qwen' ? 'https://dashscope.aliyuncs.com/compatible-mode/v1' : provider === 'openai' ? 'https://api.openai.com/v1' : '';
     $('#modelName').value = local ? 'qwen3.5:4b' : provider === 'qwen' ? 'qwen3-vl-plus' : '';
     $('#visionModelName').value = local ? 'qwen3.5:4b' : provider === 'qwen' ? 'qwen3-vl-plus' : '';
   }
@@ -582,7 +674,7 @@ function renderModelState(message = '', error = false) {
   $('#modelSharingText').textContent = local ? '当前由本机千问处理，无需 API Key，不发往云端；首次加载模型可能需要较长时间。' : configured ? `模型模式会将当前材料发送至你配置的${health.provider === 'qwen' ? '通义千问' : health.provider === 'openai' ? 'OpenAI' : '模型'}服务；图片可选择「浏览器OCR」在本地识别。` : '未配置模型时使用规则解析与浏览器中英 OCR；首次 OCR 会加载本地识别资源。';
   if (!state.busy) {
     const verifiedLocal = !state.dirty && state.analysis?.engine === 'hybrid' && state.analysis?.provider === 'ollama' && local;
-    $('#engineBadge').innerHTML = `<span class="status-dot"></span>${verifiedLocal ? '本地千问真实推理' : local ? '本地千问 · 免 Key' : configured ? '模型已配置' : '规则 + 本地OCR'}`;
+    $('#engineBadge').innerHTML = `<span class="status-dot"></span>${verifiedLocal ? '本地千问真实推理' : !state.dirty && state.analysis?.engine === 'rules' ? '规则预检 · 未调用模型' : local ? '本地千问 · 免 Key' : configured ? '模型已配置' : '规则 + 本地OCR'}`;
   }
 }
 async function refreshHealth() {
@@ -607,7 +699,8 @@ async function detectLocalModels() {
     const data = await response.json();
     if (!response.ok || !data.ok || data.runtimeAvailable === false) throw new Error(data.error || '本机 Ollama 尚未运行。');
     const models = Array.isArray(data.models) ? data.models : [];
-    $('#localModelList').innerHTML = `<strong>Ollama ${escape(data.version || '')} · 检测到 ${models.length} 个已下载模型</strong>${models.length ? `<ul>${models.map((model) => `<li><button type="button" class="evidence-link" data-local-model="${escape(model.name)}">${escape(model.name)}</button>${model.capabilities?.length ? ` · ${escape(model.capabilities.join(' / '))}` : ''}</li>`).join('')}</ul><small>点击模型名称填入配置；检测列表不代表已完成推理测试。</small>` : '<p>尚无已下载模型，请先运行项目本地启动脚本准备千问。</p>'}`;
+    if ($('#modelProvider').value === 'ollama' && data.baseURL) $('#modelBaseURL').value = data.baseURL;
+    $('#localModelList').innerHTML = `<strong>Ollama ${escape(data.version || '')} · 检测到 ${models.length} 个已下载模型</strong>${models.length ? `<ul>${models.map((model) => `<li><button type="button" class="evidence-link" data-local-model="${escape(model.name)}" data-local-base-url="${escape(data.baseURL || state.health?.localBaseURL || 'http://127.0.0.1:11434')}">${escape(model.name)}</button>${model.capabilities?.length ? ` · ${escape(model.capabilities.join(' / '))}` : ''}</li>`).join('')}</ul><small>点击模型名称填入配置；检测列表不代表已完成推理测试。</small>` : '<p>尚无已下载模型，请先运行项目本地启动脚本准备千问。</p>'}`;
     log('检测本地模型', `Ollama ${data.version || ''}，${models.length}个已下载模型。`);
   } catch (error) { $('#localModelList').textContent = error.message; }
   finally { button.disabled = false; button.textContent = '检测本地模型'; }
@@ -638,9 +731,10 @@ async function disconnectModel() {
 document.querySelectorAll('dialog').forEach((dialog) => dialog.addEventListener('click', (e) => { if (e.target === dialog) { const r = dialog.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close(); } }));
 
 applyTask({ snapshot: {}, originals: new Map() }); mountIcons();
-const startupControls = ['#goal', '#notice', '#importNotice', '#dropZone', '#pasteDocument', '#loadSample', '#analysisButton', '#startOwnTask', '#runSampleHero'].map($);
+const startupControls = ['#goal', '#notice', '#importNotice', '#dropZone', '#pasteDocument', '#loadSample', '#analysisButton', '#rulesOnlyPrecheck', '#startOwnTask', '#runSampleHero'].map($);
 startupControls.forEach((control) => { control.disabled = true; }); $('#saveStatus').textContent = '正在检查保存的进度…';
 window.addEventListener('beforeunload', (event) => { if (state.unsaved && !state.restoring) { event.preventDefault(); event.returnValue = ''; } });
+window.addEventListener('pagehide', disposeSourcePreview);
 try {
   const saved = await loadWorkspace();
   if (saved) {

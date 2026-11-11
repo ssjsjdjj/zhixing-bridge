@@ -1,4 +1,5 @@
 // Explicit task persistence. Model configuration and credentials never enter this store.
+import { validSourceBox, LOCATION_LIMITS } from './source-preview.mjs';
 const DB_NAME = 'zhixing-workspace';
 const STORE_NAME = 'workspace';
 const RECORD_KEY = 'current';
@@ -19,6 +20,18 @@ function validateMaterial(material, requireIdentity = true) {
   if (!isRecord(material) || typeof material.text !== 'string') throw invalid();
   if (requireIdentity && (typeof material.id !== 'string' || !material.id || typeof material.name !== 'string')) throw invalid();
   if (material.pages !== undefined && (!Array.isArray(material.pages) || material.pages.some(page => !isRecord(page)))) throw invalid();
+  for (const page of material.pages || []) {
+    if (page.location === undefined) continue;
+    const location = page.location;
+    if (!isRecord(location) || location.version !== 1 || !['pdf-text', 'ocr-lines', 'page-only'].includes(location.kind) || !Number.isFinite(location.width) || !Number.isFinite(location.height) || location.width <= 0 || location.height <= 0 || !Array.isArray(location.lines) || location.lines.length > LOCATION_LIMITS.lines) throw invalid();
+    const body = String(page.text || '').split('\n');
+    const seenLines = new Set();
+    for (const entry of location.lines) {
+      if (!isRecord(entry) || !Number.isInteger(entry.line) || entry.line < 1 || seenLines.has(entry.line) || typeof entry.text !== 'string' || entry.text !== body[entry.line - 1] || !Array.isArray(entry.boxes) || !entry.boxes.length || entry.boxes.length > LOCATION_LIMITS.boxesPerLine || entry.boxes.some(box => !validSourceBox(box))) throw invalid();
+      seenLines.add(entry.line);
+    }
+    if (location.kind === 'page-only' && location.lines.length) throw invalid();
+  }
   if (material.warnings !== undefined && (!Array.isArray(material.warnings) || material.warnings.some(warning => typeof warning !== 'string'))) throw invalid();
 }
 
@@ -46,6 +59,17 @@ function validateAnalysis(analysis) {
     if (analysis.fieldEvidence[key] !== undefined && (!Array.isArray(analysis.fieldEvidence[key]) || analysis.fieldEvidence[key].some(evidence => !isEvidence(evidence)))) throw invalid();
     if (analysis.fieldCandidates[key] !== undefined && (!Array.isArray(analysis.fieldCandidates[key]) || analysis.fieldCandidates[key].some(candidate => !isRecord(candidate) || typeof candidate.value !== 'string'))) throw invalid();
   }
+  if (analysis.semanticAudit !== undefined) {
+    const audit = analysis.semanticAudit;
+    if (!isRecord(audit) || audit.version !== '0.7' || !['pass', 'fail', 'review', 'not_applicable'].includes(audit.status) || !Array.isArray(audit.tasks) || audit.tasks.length > 256 || !isRecord(audit.coverage) || typeof audit.coverage.complete !== 'boolean') throw invalid();
+    const seenTasks = new Set();
+    const semanticEvidence = refs => Array.isArray(refs) && refs.length > 0 && refs.every(ref => isEvidence(ref) && Number.isInteger(ref.line) && ref.line > 0 && ref.quote.trim());
+    for (const task of audit.tasks) {
+      if (!isRecord(task) || typeof task.id !== 'string' || !task.id || seenTasks.has(task.id) || !['goal', 'method'].includes(task.kind) || !['supported', 'contradicted', 'insufficient', 'review'].includes(task.semanticStatus) || typeof task.requirementId !== 'string' || typeof task.requirementRevision !== 'string' || !semanticEvidence(task.evidence)) throw invalid();
+      seenTasks.add(task.id);
+      if (task.modelJudgement !== null && task.modelJudgement !== undefined && (!isRecord(task.modelJudgement) || !['supported', 'contradicted', 'insufficient'].includes(task.modelJudgement.status) || task.modelJudgement.sourceBinding !== 'verified' || !semanticEvidence(task.modelJudgement.evidence))) throw invalid();
+    }
+  } else if (analysis.auditVersion === '0.7') throw invalid();
 }
 
 /** Return a detached, versioned task snapshot containing only supported task data. */
