@@ -166,7 +166,7 @@ function markdown(report) {
 
 export async function runEvaluation({ outputDirectory = path.join(root, 'evaluation/reports') } = {}) {
   const dataset = await loadDataset();
-  const [baseline, current] = await Promise.all([import('../evaluation/baselines/v0.5-engine.mjs'), import('../dist/engine.mjs')]);
+  const [baseline, current] = await Promise.all([import('../evaluation/baselines/v0.5-engine.mjs'), import('../evaluation/v0.7/baseline/engine.mjs')]);
   const previousResults = dataset.cases.map(entry => evaluateCase(baseline, entry, dataset.fixedNow));
   const currentResults = dataset.cases.map(entry => evaluateCase(current, entry, dataset.fixedNow));
   const baselineMetrics = computeMetrics(previousResults), currentMetrics = computeMetrics(currentResults);
