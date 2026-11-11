@@ -1,6 +1,6 @@
 {
   "name": "zhixing-bridge",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "type": "module",
   "description": "知行桥：证据驱动的办事智能体竞赛原型",
@@ -17,7 +17,8 @@
     "runtime:install": "node scripts/install-ollama-portable.mjs",
     "test": "node --test tests/*.test.mjs",
     "check": "node scripts/check.mjs && node --check server.mjs",
-    "evaluate": "node scripts/evaluate.mjs"
+    "evaluate": "node scripts/evaluate-v07.mjs",
+    "evaluate:v06": "node scripts/evaluate.mjs --output-dir tmp/evaluation-v06-reproduction"
   },
   "dependencies": {
     "pdfjs-dist": "6.4.299",
