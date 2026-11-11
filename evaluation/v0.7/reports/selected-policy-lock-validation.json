@@ -1,0 +1,29 @@
+{
+  "lockSha256": "7e972c5a80255931d51bbc302f8e2f2a6f83d0edf3b7f5c0219318e47f79dbfc",
+  "promptSha256": "c3c502ade5286eaa4af5580f2e3b4916379f91da474cc61385329a6fa610712f",
+  "modelDigest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+  "stages": [
+    {
+      "stage": "before-selected-development",
+      "time": "2026-11-11T02:15:41.534Z",
+      "lockedFilesVerified": 15,
+      "actualModelDigestVerified": true
+    },
+    {
+      "stage": "after-development-before-holdout",
+      "time": "2026-11-11T02:17:45.786Z",
+      "lockedFilesVerified": 15,
+      "actualModelDigestVerified": true
+    },
+    {
+      "stage": "after-only-holdout-first-attempt",
+      "time": "2026-11-11T02:19:21.924Z",
+      "lockedFilesVerified": 15,
+      "actualModelDigestVerified": true,
+      "firstReportMatchesLatest": true
+    }
+  ],
+  "developmentRunId": "3a9a3b61-9058-4c2c-9613-447bef2b2599",
+  "holdoutRunId": "14bf77de-d2e4-4559-998b-d98c12942c4b",
+  "holdoutFirstReportSha256": "d86b337b608fc4860ce59778d529b898acfe07517567947ad51c7d4e4fa53a9c"
+}

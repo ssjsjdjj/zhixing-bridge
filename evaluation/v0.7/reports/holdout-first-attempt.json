@@ -1,0 +1,6 @@
+{
+  "runId": "14bf77de-d2e4-4559-998b-d98c12942c4b",
+  "startedAt": "2026-11-11T02:17:45.864Z",
+  "mode": "local-model",
+  "note": "First attempt consumed even on failure; no retry may be called unseen."
+}

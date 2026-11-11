@@ -1,0 +1,124 @@
+{
+  "version": "0.7",
+  "dataKind": "synthetic",
+  "passed": true,
+  "method": "actual browser upload/OCR/model/edit/save/reload/download plus ZIP byte verification",
+  "checks": [
+    {
+      "name": "18 unique entries",
+      "passed": true
+    },
+    {
+      "name": "ZIP CRC",
+      "passed": true
+    },
+    {
+      "name": "original bytes: 报名通知_文字版.pdf",
+      "passed": true
+    },
+    {
+      "name": "original bytes: 在读证明_图片.png",
+      "passed": true
+    },
+    {
+      "name": "original bytes: 报名表.txt",
+      "passed": true
+    },
+    {
+      "name": "original bytes: 项目说明书.txt",
+      "passed": true
+    },
+    {
+      "name": "manual team retained",
+      "passed": true
+    },
+    {
+      "name": "phone/team confirmation retained",
+      "passed": true
+    },
+    {
+      "name": "edited project text retained",
+      "passed": true
+    },
+    {
+      "name": "edited notice retained",
+      "passed": true
+    },
+    {
+      "name": "project correction record",
+      "passed": true
+    },
+    {
+      "name": "notice correction record",
+      "passed": true
+    },
+    {
+      "name": "real OCR boxes retained",
+      "passed": true
+    },
+    {
+      "name": "two model judgments retained",
+      "passed": true
+    },
+    {
+      "name": "actual model role retained",
+      "passed": true
+    },
+    {
+      "name": "unresolved proof remains pending",
+      "passed": true
+    },
+    {
+      "name": "content and semantic reports",
+      "passed": true
+    },
+    {
+      "name": "no runtime secrets",
+      "passed": true
+    }
+  ],
+  "entryCount": 18,
+  "originalHashes": [
+    {
+      "entry": "原始通知/报名通知_文字版.pdf",
+      "sha256": "7b3588712003706d13f47c336f0d16a58b5a1a4d04c2e94fbe406fd71d1151f7",
+      "bytes": 3231
+    },
+    {
+      "entry": "原始材料/01_在读证明_图片.png",
+      "sha256": "c666306087a5dfcf73f17d527e4a39079fb2c7253c3daf3fc9ca9e71709effba",
+      "bytes": 87759
+    },
+    {
+      "entry": "原始材料/02_报名表.txt",
+      "sha256": "4ff79860d786dd514a3a450ca3e977b101c9d70c27cd3dee0137bf83d2a6f853",
+      "bytes": 231
+    },
+    {
+      "entry": "原始材料/03_项目说明书.txt",
+      "sha256": "e885992ab6b8e34049a2599eb5fd213c647132cb18c33b4b97f5ac56adddd800",
+      "bytes": 210
+    }
+  ],
+  "semanticTasks": 2,
+  "actualModelTokens": 1945,
+  "exportState": "pending-proof-review",
+  "uiObserved": [
+    "PDF two-page upload/extraction and actual-line highlight",
+    "PDF page 2 and 150% zoom",
+    "PNG OCR measured phone-line highlight",
+    "conflict value/source side-by-side",
+    "rules-only semantic pending cannot manual waive",
+    "pending semantics blocked verification",
+    "source edits invalidate old coordinates",
+    "manual edits and four originals survive save/reload",
+    "real local Qwen goal/method supported",
+    "semantic metadata survives refresh",
+    "pending ZIP exported with truthful report"
+  ],
+  "limitations": [
+    "Synthetic proof image lacks affirmative enrollment statement and was deliberately left unresolved; no authenticity claim.",
+    "This is UI integration evidence, not semantic model accuracy."
+  ],
+  "verifierCorrection": "sourceText in provenance is an explanatory note; edited正文 is verified in exported recognition-text files."
+}
