@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Zhixing v0.7 independent synthetic evaluation set",
+  "type": "object",
+  "required": ["schemaVersion", "datasetId", "dataKind", "annotationAuthor", "fixedNow", "authoredBeforeFirstRun", "externalRealDocuments", "split", "cases"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "datasetId": {"type": "string"},
+    "dataKind": {"const": "synthetic"},
+    "annotationAuthor": {"type": "string"},
+    "fixedNow": {"type": "string", "format": "date-time"},
+    "authoredBeforeFirstRun": {"const": true},
+    "externalRealDocuments": {"const": 0},
+    "split": {"enum": ["development", "holdout"]},
+    "cases": {"type": "array", "items": {"$ref": "#/$defs/case"}}
+  },
+  "$defs": {
+    "evidence": {
+      "type": "object",
+      "required": ["source", "line", "quote"],
+      "properties": {"source": {"type": "string", "minLength": 1}, "line": {"type": "integer", "minimum": 1}, "quote": {"type": "string", "minLength": 1}}
+    },
+    "criterion": {
+      "type": "object",
+      "required": ["kind", "semanticStatus", "reason", "noticeEvidence", "materialEvidence"],
+      "properties": {
+        "kind": {"enum": ["goal", "method"]},
+        "semanticStatus": {"enum": ["supported", "contradicted", "insufficient"]},
+        "reason": {"type": "string", "minLength": 1},
+        "noticeEvidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}},
+        "materialEvidence": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/evidence"}}
+      }
+    },
+    "document": {
+      "type": "object", "required": ["id", "name", "text"],
+      "properties": {"id": {"type": "string"}, "name": {"type": "string"}, "text": {"type": "string"}}
+    },
+    "case": {
+      "type": "object",
+      "required": ["id", "split", "sourceGroup", "applicantGroup", "scenario", "input", "expected"],
+      "properties": {
+        "id": {"type": "string"}, "split": {"enum": ["development", "holdout"]},
+        "sourceGroup": {"type": "string"}, "applicantGroup": {"type": "string"}, "scenario": {"type": "string"},
+        "input": {
+          "type": "object", "required": ["notice", "goal", "documents"],
+          "properties": {"notice": {"type": "string"}, "goal": {"type": "string"}, "documents": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/document"}}}
+        },
+        "expected": {
+          "type": "object", "required": ["structuralShouldPass", "shouldPass", "semanticVerdict", "criteria"],
+          "properties": {
+            "structuralShouldPass": {"type": "boolean"}, "shouldPass": {"type": "boolean"},
+            "semanticVerdict": {"enum": ["supported", "contradicted", "insufficient"]},
+            "criteria": {"type": "array", "minItems": 2, "maxItems": 2, "items": {"$ref": "#/$defs/criterion"}}
+          }
+        }
+      }
+    }
+  }
+}

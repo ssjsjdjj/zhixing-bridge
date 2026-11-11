@@ -1,0 +1,115 @@
+{
+  "version": "0.7",
+  "frozenAt": "2026-11-11T02:14:45.260138+00:00",
+  "clientDate": "2026-11-11",
+  "sourceHashPolicy": "sha256 normalizes only CRLF to LF for reproducibility across Git checkouts; rawSha256 also retained",
+  "files": {
+    "dist/app.mjs": {
+      "sha256": "b61dcf412dd66491acd50e3504eb84b3b2a4ae2b2c471a023cef08dbac3c4c9e",
+      "rawSha256": "cba5b3bb6c42d7b91b1d2fc39a17a22e24877f533e229e81c8fcd928860c282d",
+      "bytes": 86265
+    },
+    "dist/content-audit.mjs": {
+      "sha256": "e417a4a49234f3e64b1db69527cd02d3fd3782f980b14488ac670fe0f0d85ae9",
+      "rawSha256": "e417a4a49234f3e64b1db69527cd02d3fd3782f980b14488ac670fe0f0d85ae9",
+      "bytes": 32442
+    },
+    "dist/engine.mjs": {
+      "sha256": "1162e873523e7e295b28ef731959cfca6434c8e97b931287a76476b99e128723",
+      "rawSha256": "7c11f17a0d12887d9424e8cfdacef7a269c8ccac186afaf2f8656e15f01c6c91",
+      "bytes": 28315
+    },
+    "dist/files.mjs": {
+      "sha256": "64f4b5df8941b64936473084699225f0e3e50138166fd136385514cf54e1e955",
+      "rawSha256": "6b9b83cafcbfd94ed2a054c5056426e002c4e52b0830222256f9e6092c591c59",
+      "bytes": 29487
+    },
+    "dist/material-collection.mjs": {
+      "sha256": "b2f447e45f24783a343e50da9f5d150e992122dc37c443a18faa53419e328424",
+      "rawSha256": "b2f447e45f24783a343e50da9f5d150e992122dc37c443a18faa53419e328424",
+      "bytes": 837
+    },
+    "dist/package-data.mjs": {
+      "sha256": "443efe222b34da608996b0f1479d1d0f1efeda1d0790b7247df60d066e3d9391",
+      "rawSha256": "443efe222b34da608996b0f1479d1d0f1efeda1d0790b7247df60d066e3d9391",
+      "bytes": 1132
+    },
+    "dist/semantic-audit.mjs": {
+      "sha256": "180864a860bdacb63a42e299ef84b6b03ac596adbdc20364e713c9eef455b9cb",
+      "rawSha256": "3d7dd69b65d04bab9bdb2449afdd72a219f5db075478460b4e875be004afffc0",
+      "bytes": 26134
+    },
+    "dist/source-preview.mjs": {
+      "sha256": "f09fef08da23b1d2bbd583119015816767dda460f76901458cb3bd2b9bc6447b",
+      "rawSha256": "f09fef08da23b1d2bbd583119015816767dda460f76901458cb3bd2b9bc6447b",
+      "bytes": 10294
+    },
+    "dist/workspace-flow.mjs": {
+      "sha256": "e408fb8163ac6ecd7e39be8b8097e99575e4f2dac49903415ca5a32e6de70c90",
+      "rawSha256": "e408fb8163ac6ecd7e39be8b8097e99575e4f2dac49903415ca5a32e6de70c90",
+      "bytes": 1060
+    },
+    "dist/workspace-store.mjs": {
+      "sha256": "30beea8be8344b65c5cc37528be996f1ce0581acde3f6ba7bf9cf604d594fe91",
+      "rawSha256": "30beea8be8344b65c5cc37528be996f1ce0581acde3f6ba7bf9cf604d594fe91",
+      "bytes": 15728
+    },
+    "lib/api.mjs": {
+      "sha256": "c55aba327ec3c848fbcda11a81f7806e2b1533510cec39f2b0aa9cb848ee68a2",
+      "rawSha256": "c55aba327ec3c848fbcda11a81f7806e2b1533510cec39f2b0aa9cb848ee68a2",
+      "bytes": 10995
+    },
+    "lib/model.mjs": {
+      "sha256": "6a13796688cd8841072c116705437f314466c8d02e10ea00c5dcd1dfaceb2e68",
+      "rawSha256": "6d0c2ea4234f0486db33eb7385692d8be0a0381c8ba7182aca5414a2f511ed02",
+      "bytes": 38649
+    },
+    "scripts/evaluate-v07.mjs": {
+      "sha256": "20cceb65f535d68e3290c59b6768c518d0faf2139851d6b534539ff3d4f66d10",
+      "rawSha256": "20cceb65f535d68e3290c59b6768c518d0faf2139851d6b534539ff3d4f66d10",
+      "bytes": 27377
+    },
+    "server.mjs": {
+      "sha256": "060525d3e04bb582bc3fc5600f4693f793d527e708fc000ad91bd183b7b7dde1",
+      "rawSha256": "060525d3e04bb582bc3fc5600f4693f793d527e708fc000ad91bd183b7b7dde1",
+      "bytes": 5386
+    },
+    "worker/index.mjs": {
+      "sha256": "65e591e1d4e6916163032b9de410fae531f4107d35febf462362d946ae74f52c",
+      "rawSha256": "65e591e1d4e6916163032b9de410fae531f4107d35febf462362d946ae74f52c",
+      "bytes": 722
+    }
+  },
+  "promptSha256": "c3c502ade5286eaa4af5580f2e3b4916379f91da474cc61385329a6fa610712f",
+  "selectedPolicy": "third development round restored exactly from previous patch; selection informed only by exposed development results",
+  "model": {
+    "name": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "size": 3324173934,
+    "details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2560,
+      "runner": "llamacpp"
+    }
+  },
+  "inference": {
+    "provider": "ollama",
+    "baseURL": "http://127.0.0.1:11435",
+    "num_ctx": 4096,
+    "num_predictPerTask": 656,
+    "temperature": 0,
+    "think": false,
+    "serialOneCallPerTask": true,
+    "automaticRetries": 0,
+    "overallBudgetMs": 180000
+  },
+  "holdoutPolicy": "freeze before first and only holdout attempt; no tuning or unseen rerun afterwards"
+}

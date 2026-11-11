@@ -1,0 +1,4 @@
+manifest.json text eol=lf
+development/cases.json text eol=lf
+holdout/cases.json text eol=lf
+baseline/*.mjs text eol=lf

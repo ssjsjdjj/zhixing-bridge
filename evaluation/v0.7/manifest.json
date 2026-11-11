@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "zhixing-v07-independent-synthetic-v1",
+  "dataKind": "synthetic",
+  "annotationAuthor": "independent evaluation agent, manually authored before execution; not human or dual-annotator ground truth",
+  "fixedNow": "2027-04-01T08:00:00+08:00",
+  "authoredBeforeFirstRun": true,
+  "externalRealDocuments": 0,
+  "baselineCommit": "3bedd599fab5002db64f466324cdc614e1eeef1f",
+  "createdAt": "2026-11-11T01:33:21.058Z",
+  "counts": {
+    "development": 60,
+    "holdout": 40
+  },
+  "files": {
+    "development/cases.json": {
+      "sha256": "e261d500c7c7325a07717ea85396a49b9208191635f0bc409487cb7dd7dc2d52",
+      "bytes": 187302
+    },
+    "holdout/cases.json": {
+      "sha256": "a821bcc7481582ee0a2d23847608534532f3681fae563487856d85db0102a6da",
+      "bytes": 127443
+    },
+    "baseline/engine.mjs": {
+      "sha256": "d245ef831afdd3a9dab993150a26d106a824bad7f2ebcd1ec445df4db8c9d057",
+      "bytes": 25773
+    },
+    "baseline/content-audit.mjs": {
+      "sha256": "166356dbde89ef0d0ba57507319200f355b0879251973d5d0a3db7ec98a383b3",
+      "bytes": 32151
+    }
+  }
+}
