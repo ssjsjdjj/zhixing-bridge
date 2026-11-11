@@ -1,0 +1,4412 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "zhixing-v07-independent-synthetic-v1",
+  "dataKind": "synthetic",
+  "annotationAuthor": "independent evaluation agent, manually authored before execution; not human or dual-annotator ground truth",
+  "fixedNow": "2027-04-01T08:00:00+08:00",
+  "authoredBeforeFirstRun": true,
+  "externalRealDocuments": 0,
+  "split": "development",
+  "cases": [
+    {
+      "id": "dev-001",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-1",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少实验楼夜间空载用电。\n技术方案要求：说明电表数据、异常检测及节电量验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-001-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：陆衡\n学号：DK00001\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-001-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：陆衡\n学号：DK00001\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-001-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：降低无人时段的无效耗电，保持实验设备必要供电。\n技术方案：读取分时电表与预约记录，利用滑动窗口识别空载，比较试点前后的千瓦时并排除停课影响。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "目标与用电要求一致，输入、处理和对照验证均明确。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少实验楼夜间空载用电。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "降低无人时段的无效耗电，保持实验设备必要供电。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "目标与用电要求一致，输入、处理和对照验证均明确。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明电表数据、异常检测及节电量验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "读取分时电表与预约记录，利用滑动窗口识别空载，比较试点前后的千瓦时并排除停课影响。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-002",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-2",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助视障学生辨认食堂餐盘菜品。\n技术方案要求：交代图像输入、识别模型和准确率测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-002-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：徐沐青\n学号：DK00002\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-002-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：徐沐青\n学号：DK00002\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-002-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：让视障同学通过语音获知餐盘中的菜名。\n技术方案：\n手机拍摄餐盘，使用轻量视觉分类器识别菜品，再以读屏播放；由独立标注餐盘集统计逐类准确率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "用户、输入和可验证输出一一对应。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助视障学生辨认食堂餐盘菜品。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "让视障同学通过语音获知餐盘中的菜名。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "用户、输入和可验证输出一一对应。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：交代图像输入、识别模型和准确率测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "手机拍摄餐盘，使用轻量视觉分类器识别菜品，再以读屏播放；由独立标注餐盘集统计逐类准确率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-003",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-3",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：发现实验室预约时间冲突。\n技术方案要求：说明预约区间处理及冲突检出验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-003-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：秦绍宁\n学号：DK00003\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-003-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：秦绍宁\n学号：DK00003\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-003-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n避免多人在同一时段预约同一台仪器。\n技术方案：将预约起止时间归一化为区间，采用区间树查询重叠；用包含相交和相邻边界的人工排程表核验检出率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "边界验证与目标一致。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：发现实验室预约时间冲突。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "避免多人在同一时段预约同一台仪器。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "边界验证与目标一致。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明预约区间处理及冲突检出验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "将预约起止时间归一化为区间，采用区间树查询重叠；用包含相交和相邻边界的人工排程表核验检出率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-004",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-4",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助整理非遗访谈中的人物事件。\n技术方案要求：交代录音转写、实体处理和人工抽检。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-004-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：宋以安\n学号：DK00004\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-004-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：宋以安\n学号：DK00004\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-004-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：从口述访谈中整理人物及事件，减少逐段整理工作。\n技术方案：取得受访者同意后转写录音，抽取人名时间与事件关系，标记低置信片段，由研究者抽样对照原音评估。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "清楚交代音频、处理与抽检。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助整理非遗访谈中的人物事件。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "从口述访谈中整理人物及事件，减少逐段整理工作。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "清楚交代音频、处理与抽检。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：交代录音转写、实体处理和人工抽检。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "取得受访者同意后转写录音，抽取人名时间与事件关系，标记低置信片段，由研究者抽样对照原音评估。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-005",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-5",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少校园失物认领的错误匹配。\n技术方案要求：说明物品描述匹配与误匹配评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-005-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：周庭烨\n学号：DK00005\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-005-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：周庭烨\n学号：DK00005\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-005-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：让遗失者更快找到候选物品，并降低认领错误。\n技术方案：\n对失物图片和文字描述生成向量，先按类别过滤再检索近邻；用人工确认的同物与异物对计算误匹配率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "不是只写功能名称，给出了匹配过程和验证集。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少校园失物认领的错误匹配。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "让遗失者更快找到候选物品，并降低认领错误。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "不是只写功能名称，给出了匹配过程和验证集。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明物品描述匹配与误匹配评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "对失物图片和文字描述生成向量，先按类别过滤再检索近邻；用人工确认的同物与异物对计算误匹配率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-006",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-6",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：提示温室缺水风险。\n技术方案要求：说明土壤传感器输入、阈值策略和验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-006-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：傅晓桐\n学号：DK00006\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-006-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：傅晓桐\n学号：DK00006\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-006-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n提前提示温室土壤过干，辅助值班人员浇水。\n技术方案：按小时读取含水率并剔除离线传感器，连续两次低于分区阈值才报警；与人工测湿记录对照统计漏报。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "传感器清洗、策略和漏报测量充分。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：提示温室缺水风险。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "提前提示温室土壤过干，辅助值班人员浇水。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "传感器清洗、策略和漏报测量充分。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明土壤传感器输入、阈值策略和验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "按小时读取含水率并剔除离线传感器，连续两次低于分区阈值才报警；与人工测湿记录对照统计漏报。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-007",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-7",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助学生发现英文摘要中的术语不一致。\n技术方案要求：说明术语抽取、比对和人工评价。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-007-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：韩予舒\n学号：DK00007\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-007-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：韩予舒\n学号：DK00007\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-007-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：指出同一论文摘要中同一概念被写成多个术语的位置。\n技术方案：由术语表和上下文抽取候选词，聚类近义表达并保留原句；请两名学科作者分别判断提示是否正确，汇总准确率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "概念一致性目标可由所述方法检验。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助学生发现英文摘要中的术语不一致。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "指出同一论文摘要中同一概念被写成多个术语的位置。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "概念一致性目标可由所述方法检验。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明术语抽取、比对和人工评价。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "由术语表和上下文抽取候选词，聚类近义表达并保留原句；请两名学科作者分别判断提示是否正确，汇总准确率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-008",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-8",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：识别宿舍公共洗衣机故障征兆。\n技术方案要求：说明振动数据、异常分数和误报测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-008-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：沈嘉禾\n学号：DK00008\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-008-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：沈嘉禾\n学号：DK00008\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-008-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：在洗衣机明显损坏之前提示异常振动。\n技术方案：\n收集每次运行的振动频谱，按机型建立正常分布，超出分位数给出异常分数；在留出的正常周期与维修记录上核对误报。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "设备分组和留出验证构成合理方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：识别宿舍公共洗衣机故障征兆。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "在洗衣机明显损坏之前提示异常振动。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "设备分组和留出验证构成合理方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明振动数据、异常分数和误报测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "收集每次运行的振动频谱，按机型建立正常分布，超出分位数给出异常分数；在留出的正常周期与维修记录上核对误报。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-009",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-9",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助新生找到无障碍校园路线。\n技术方案要求：说明路网约束和路线可用性验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-009-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：蒋怀澈\n学号：DK00009\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-009-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：蒋怀澈\n学号：DK00009\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-009-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n向轮椅使用者提供避开台阶的校内路线。\n技术方案：将坡度、电梯开放时间和台阶记为路网属性，用受约束最短路搜索；请志愿者实走路线记录不可通行比例。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "路线算法与实际可用性验证契合。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助新生找到无障碍校园路线。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "向轮椅使用者提供避开台阶的校内路线。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "路线算法与实际可用性验证契合。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明路网约束和路线可用性验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "将坡度、电梯开放时间和台阶记为路网属性，用受约束最短路搜索；请志愿者实走路线记录不可通行比例。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-010",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-10",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助研究生整理文献的实验设置。\n技术方案要求：说明文献解析、字段抽取和抽取准确率。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-010-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：许见微\n学号：DK00010\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-010-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：许见微\n学号：DK00010\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-010-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：把论文中的数据集、指标和超参数整理为可溯源表格。\n技术方案：解析论文正文与表格，按预定义实验字段抽取并保存页码；在人工标注的论文子集逐字段计算精确率和召回率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "自然段完整交代任务所需内容。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助研究生整理文献的实验设置。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "把论文中的数据集、指标和超参数整理为可溯源表格。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "自然段完整交代任务所需内容。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明文献解析、字段抽取和抽取准确率。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "解析论文正文与表格，按预定义实验字段抽取并保存页码；在人工标注的论文子集逐字段计算精确率和召回率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-011",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-11",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：提示教学楼空气质量异常。\n技术方案要求：说明二氧化碳数据处理与预警评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-011-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：杜汀兰\n学号：DK00011\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-011-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：杜汀兰\n学号：DK00011\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-011-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：为值班教师提示教室通风不足。\n技术方案：\n对二氧化碳采样进行缺失掩码和中位数平滑，连续超标时生成通风提示；比较独立监测仪读数和事件标注统计漏报率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "没有将传感器故障当作低浓度。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：提示教学楼空气质量异常。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "为值班教师提示教室通风不足。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "没有将传感器故障当作低浓度。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明二氧化碳数据处理与预警评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "对二氧化碳采样进行缺失掩码和中位数平滑，连续超标时生成通风提示；比较独立监测仪读数和事件标注统计漏报率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-012",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-12",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助识别机房网络重复告警。\n技术方案要求：说明日志归并及归并正确率。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-012-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：邵言初\n学号：DK00012\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-012-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：邵言初\n学号：DK00012\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-012-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n将同一网络故障产生的重复告警合并。\n技术方案：以设备拓扑、时间窗口和错误码聚合日志，用历史事故单标注同源事件；对归并后的簇计算成对精确率与召回率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "三项必需技术信息均可直接找到。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助识别机房网络重复告警。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "将同一网络故障产生的重复告警合并。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "三项必需技术信息均可直接找到。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明日志归并及归并正确率。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "以设备拓扑、时间窗口和错误码聚合日志，用历史事故单标注同源事件；对归并后的簇计算成对精确率与召回率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-013",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-13",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助排查实验视频中遗漏的防护动作。\n技术方案要求：说明视频动作识别和漏检评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-013-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：邹景行\n学号：DK00013\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-013-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：邹景行\n学号：DK00013\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-013-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：提示进入实验区域却未佩戴护目镜的片段，供管理员复核。\n技术方案：从授权视频采样人体与护目镜区域，进行时序检测，保留低置信候选；用人工标注片段计算漏检率并单独报告遮挡样本。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "明确辅助复核，未承诺视频自动鉴定全部安全性。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助排查实验视频中遗漏的防护动作。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "提示进入实验区域却未佩戴护目镜的片段，供管理员复核。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "明确辅助复核，未承诺视频自动鉴定全部安全性。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明视频动作识别和漏检评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "从授权视频采样人体与护目镜区域，进行时序检测，保留低置信候选；用人工标注片段计算漏检率并单独报告遮挡样本。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-014",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-14",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：降低图书馆错架查找时间。\n技术方案要求：说明书脊识别、位置比对与验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-014-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：程未央\n学号：DK00014\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-014-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：程未央\n学号：DK00014\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-014-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：定位书架上放错区域的图书，辅助管理员整理。\n技术方案：\n拍摄书脊并识别索书号，将识别结果与该架位允许号段比较；在人工核验的书架上测量错架检出率和查找耗时。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "结果具有原架位证据并可测量。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：降低图书馆错架查找时间。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "定位书架上放错区域的图书，辅助管理员整理。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "结果具有原架位证据并可测量。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明书脊识别、位置比对与验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "拍摄书脊并识别索书号，将识别结果与该架位允许号段比较；在人工核验的书架上测量错架检出率和查找耗时。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-015",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-15",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助学生辨认课程先修关系。\n技术方案要求：说明课程文本解析、关系图和人工核验。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-015-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：彭清歌\n学号：DK00015\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-015-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：彭清歌\n学号：DK00015\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-015-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n让选课者知道某门课程需要哪些前置知识。\n技术方案：从课程大纲提取明确先修条款，构建有向关系图并检测环路；教务人员抽查边是否有大纲原句支持。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "每条先修边对应原文，不依赖猜测。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助学生辨认课程先修关系。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "让选课者知道某门课程需要哪些前置知识。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "每条先修边对应原文，不依赖猜测。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明课程文本解析、关系图和人工核验。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "从课程大纲提取明确先修条款，构建有向关系图并检测环路；教务人员抽查边是否有大纲原句支持。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-016",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-16",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：提示河道巡检照片中的漂浮垃圾。\n技术方案要求：说明照片模型和误报评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-016-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：魏行舟\n学号：DK00016\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-016-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：魏行舟\n学号：DK00016\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-016-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：在志愿巡检照片中标出疑似漂浮垃圾供清理队参考。\n技术方案：使用授权巡检照片训练目标检测器，按河段留出测试集；人工核对框内对象，报告每百张误报数与小物体漏检率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "照片来源、模型及检验目标明确。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：提示河道巡检照片中的漂浮垃圾。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "在志愿巡检照片中标出疑似漂浮垃圾供清理队参考。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "照片来源、模型及检验目标明确。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明照片模型和误报评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "使用授权巡检照片训练目标检测器，按河段留出测试集；人工核对框内对象，报告每百张误报数与小物体漏检率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-017",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-17",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助查找实验记录中的单位错误。\n技术方案要求：说明单位解析、规则和人工评价。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-017-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：马知白\n学号：DK00017\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-017-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：马知白\n学号：DK00017\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-017-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：发现实验表格里可能混用毫升与升的记录。\n技术方案：\n解析表头单位与单元格，转换到统一量纲并检查量级突变；用人工植入且记录位置的单位错误集统计检出和误报。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "量纲处理与验证集相匹配。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助查找实验记录中的单位错误。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "发现实验表格里可能混用毫升与升的记录。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "量纲处理与验证集相匹配。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明单位解析、规则和人工评价。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "解析表头单位与单元格，转换到统一量纲并检查量级突变；用人工植入且记录位置的单位错误集统计检出和误报。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-018",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-18",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助志愿服务站预测物资缺口。\n技术方案要求：说明库存与领用数据、预测和回测。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-018-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：田聿修\n学号：DK00018\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-018-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：田聿修\n学号：DK00018\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-018-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n提前提示下周可能不足的志愿服务物资。\n技术方案：对库存和每日领用量按物资汇总，用移动平均预测一周消耗；按时间切分回测并统计缺货召回和多备比例。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "没有用未来记录泄漏回测结果。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助志愿服务站预测物资缺口。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "提前提示下周可能不足的志愿服务物资。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "没有用未来记录泄漏回测结果。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明库存与领用数据、预测和回测。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "对库存和每日领用量按物资汇总，用移动平均预测一周消耗；按时间切分回测并统计缺货召回和多备比例。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-019",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-19",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少校内公告中重复的问题咨询。\n技术方案要求：说明检索输入、引用答复和人工评价。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-019-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：袁依然\n学号：DK00019\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-019-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：袁依然\n学号：DK00019\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-019-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：为学生返回公告已有答案及对应原句，减少重复咨询。\n技术方案：分段索引现行公告，检索与问题相关的片段，仅基于片段组织答复；留出人工写的问题，逐项核查答案是否得到公告支持。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "检索与证据评价和目标直接相关。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少校内公告中重复的问题咨询。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "为学生返回公告已有答案及对应原句，减少重复咨询。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "检索与证据评价和目标直接相关。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明检索输入、引用答复和人工评价。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "分段索引现行公告，检索与问题相关的片段，仅基于片段组织答复；留出人工写的问题，逐项核查答案是否得到公告支持。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-020",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-20",
+      "scenario": "normal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助标注生态调查录音的鸟鸣片段。\n技术方案要求：说明音频切片、分类和独立验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-020-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：方映川\n学号：DK00020\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-020-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：方映川\n学号：DK00020\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-020-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：缩短研究者定位鸟鸣的时间，保留不确定片段待复听。\n技术方案：\n按短窗提取频谱特征，训练鸟鸣分类器，按录制地点划分测试集；与专家时间段标注对照计算片段召回率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "supported",
+        "shouldPass": true,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "时间段标注和按地点划分合理满足要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助标注生态调查录音的鸟鸣片段。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "缩短研究者定位鸟鸣的时间，保留不确定片段待复听。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "时间段标注和按地点划分合理满足要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明音频切片、分类和独立验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "按短窗提取频谱特征，训练鸟鸣分类器，按录制地点划分测试集；与专家时间段标注对照计算片段召回率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-021",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-21",
+      "scenario": "off-topic",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：监测温室缺水。\n技术方案要求：须说明含水率输入和缺水预警验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-021-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：熊闻溪\n学号：DK00021\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-021-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：熊闻溪\n学号：DK00021\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-021-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n提高食堂窗口收银速度。\n技术方案：采集支付流水并预测午餐订单，比较结账排队时间。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "contradicted",
+            "reason": "正文明确服务收银任务，和温室缺水要求不同。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：监测温室缺水。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "提高食堂窗口收银速度。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "正文明确服务收银任务，和温室缺水要求不同。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须说明含水率输入和缺水预警验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "采集支付流水并预测午餐订单，比较结账排队时间。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-022",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-22",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助视障学生识别餐盘菜品。\n技术方案要求：说明照片识别和菜名准确率。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-022-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：薛长风\n学号：DK00022\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-022-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：薛长风\n学号：DK00022\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-022-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：为视障学生朗读菜品名称。\n技术方案：根据食堂付款金额预测明天菜价，用菜价均方误差验收。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "技术输出是菜价而非照片中的菜名。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助视障学生识别餐盘菜品。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "为视障学生朗读菜品名称。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "技术输出是菜价而非照片中的菜名。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明照片识别和菜名准确率。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "根据食堂付款金额预测明天菜价，用菜价均方误差验收。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-023",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-23",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：设备日志仅在校内离线处理。\n技术方案要求：说明不向外网发送原始记录的方案。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-023-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：潘舒雅\n学号：DK00023\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-023-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：潘舒雅\n学号：DK00023\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-023-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：保证实验设备日志全程留在校园内网。\n技术方案：\n把每条原始日志实时上传第三方公网接口，再获取诊断结果。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "方案直接违反明确的处理边界。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：设备日志仅在校内离线处理。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "保证实验设备日志全程留在校园内网。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "方案直接违反明确的处理边界。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明不向外网发送原始记录的方案。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "把每条原始日志实时上传第三方公网接口，再获取诊断结果。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-024",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-24",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：在断网时提供校园导航。\n技术方案要求：说明离线地图和断网验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-024-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：于星阑\n学号：DK00024\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-024-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：于星阑\n学号：DK00024\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-024-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n断网后仍能给出校内步行路线。\n技术方案：每次规划都必须实时请求远程地图服务，断网时直接停止路线功能。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "断网即停止与必需离线能力矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：在断网时提供校园导航。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "断网后仍能给出校内步行路线。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "断网即停止与必需离线能力矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明离线地图和断网验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "每次规划都必须实时请求远程地图服务，断网时直接停止路线功能。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-025",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-25",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：在不保存人脸照片的前提下统计客流。\n技术方案要求：说明照片即时删除和计数验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-025-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：余望舒\n学号：DK00025\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-025-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：余望舒\n学号：DK00025\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-025-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：仅统计图书馆人数，不建立学生人脸库。\n技术方案：永久保存每张人脸原图并按姓名建档，再按人脸档案合并人数。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "永久具名原图与不保存要求冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：在不保存人脸照片的前提下统计客流。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "仅统计图书馆人数，不建立学生人脸库。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "永久具名原图与不保存要求冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明照片即时删除和计数验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "永久保存每张人脸原图并按姓名建档，再按人脸档案合并人数。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-026",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-26",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助定位论文中的术语不一致。\n技术方案要求：须评价术语提示是否正确。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-026-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：叶霁明\n学号：DK00026\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-026-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：叶霁明\n学号：DK00026\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-026-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：识别同一概念在论文中的不同写法。\n技术方案：\n先抽取术语并生成提示。验证时只测试网页按钮颜色是否一致，以此宣布术语识别完全正确。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "验证指标无法检验术语识别。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助定位论文中的术语不一致。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "识别同一概念在论文中的不同写法。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "验证指标无法检验术语识别。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须评价术语提示是否正确。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "先抽取术语并生成提示。验证时只测试网页按钮颜色是否一致，以此宣布术语识别完全正确。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-027",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-27",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：识别预约区间重叠。\n技术方案要求：说明时间冲突检测及边界测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-027-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：卢南栀\n学号：DK00027\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-027-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：卢南栀\n学号：DK00027\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-027-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n检测同一设备是否存在重叠预约。\n技术方案：规则规定只有开始时间完全相同时才算冲突，其他区间即使重叠也判为无冲突。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "明确排除实际重叠，违背任务定义。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：识别预约区间重叠。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "检测同一设备是否存在重叠预约。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "明确排除实际重叠，违背任务定义。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明时间冲突检测及边界测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "规则规定只有开始时间完全相同时才算冲突，其他区间即使重叠也判为无冲突。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-028",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-28",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：为轮椅用户推荐无台阶路线。\n技术方案要求：技术方案必须排除台阶路段。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-028-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：郑宁远\n学号：DK00028\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-028-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：郑宁远\n学号：DK00028\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-028-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：让轮椅用户在校园内顺畅通行。\n技术方案：选取距离最短路线，遇到台阶也直接纳入，因为不读取无障碍属性。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "实现明确忽略必需约束。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：为轮椅用户推荐无台阶路线。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "让轮椅用户在校园内顺畅通行。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "实现明确忽略必需约束。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：技术方案必须排除台阶路段。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "选取距离最短路线，遇到台阶也直接纳入，因为不读取无障碍属性。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-029",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-29",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：将志愿服务物资缺货率降低。\n技术方案要求：说明库存预测以及时间顺序回测。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-029-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：朱惟新\n学号：DK00029\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-029-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：朱惟新\n学号：DK00029\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-029-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：减少志愿站物资短缺。\n技术方案：\n预测每周消耗量。测试时把下周真实领用量作为输入，再称为提前一周预测。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "使用未来真值不满足明确提前预测与时间回测。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：将志愿服务物资缺货率降低。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "减少志愿站物资短缺。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "使用未来真值不满足明确提前预测与时间回测。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明库存预测以及时间顺序回测。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "预测每周消耗量。测试时把下周真实领用量作为输入，再称为提前一周预测。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-030",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-30",
+      "scenario": "off-topic",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助科研人员标注鸟鸣片段。\n技术方案要求：说明鸟鸣音频识别。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-030-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：林晓岚\n学号：DK00030\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-030-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：林晓岚\n学号：DK00030\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-030-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n统计实验楼二氧化碳浓度。\n技术方案：接入空气质量传感器，对浓度超标发短信。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "contradicted",
+            "reason": "目标和方法均是另一项传感器任务。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助科研人员标注鸟鸣片段。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "统计实验楼二氧化碳浓度。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "目标和方法均是另一项传感器任务。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明鸟鸣音频识别。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "接入空气质量传感器，对浓度超标发短信。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-031",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-31",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：回答公告已明确写出的事项。\n技术方案要求：方案须在证据不足时拒答。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-031-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：梁亦秋\n学号：DK00031\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-031-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：梁亦秋\n学号：DK00031\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-031-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：只提供有公告原句支持的答复。\n技术方案：检索无结果时根据常识虚构一个截止日期，并把虚构日期显示为已核实。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "无证据时虚构，违反明确拒答要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：回答公告已明确写出的事项。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "只提供有公告原句支持的答复。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "无证据时虚构，违反明确拒答要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：方案须在证据不足时拒答。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "检索无结果时根据常识虚构一个截止日期，并把虚构日期显示为已核实。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-032",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-32",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：仅输出实验安全疑似风险供人工核对。\n技术方案要求：必须保留人工最终判断。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-032-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：高书遥\n学号：DK00032\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-032-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：高书遥\n学号：DK00032\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-032-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：给管理员提供护目镜疑似漏戴片段。\n技术方案：\n系统自动认定学生违规并立即处分，管理员没有复核入口。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "方案取消了通知明确要求的人工决定。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：仅输出实验安全疑似风险供人工核对。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "给管理员提供护目镜疑似漏戴片段。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "方案取消了通知明确要求的人工决定。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：必须保留人工最终判断。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "系统自动认定学生违规并立即处分，管理员没有复核入口。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-033",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-33",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：实时提醒洗衣机异常振动。\n技术方案要求：说明振动采样与维修记录对照。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-033-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：吴泽宁\n学号：DK00033\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-033-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：吴泽宁\n学号：DK00033\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-033-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n在故障前发出风险提示。\n技术方案：每月一次手工抄录收款金额，不采集任何振动或运行数据。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "输入和频率与提前发现振动异常相反。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：实时提醒洗衣机异常振动。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "在故障前发出风险提示。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "输入和频率与提前发现振动异常相反。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明振动采样与维修记录对照。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "每月一次手工抄录收款金额，不采集任何振动或运行数据。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-034",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-34",
+      "scenario": "cross-file-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：统计公共区域匿名客流。\n技术方案要求：必须说明只保存匿名计数。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-034-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：何宛清\n学号：DK00034\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-034-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：何宛清\n学号：DK00034\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-034-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：只保存匿名计数，不留轨迹。\n技术方案：使用摄像头即时计数并删除图像。"
+          },
+          {
+            "id": "dev-034-appendix",
+            "name": "实施附录.txt",
+            "text": "实施附录：系统会把每个人的完整行走轨迹和清晰面部照片保留一年，按学号查询。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "主文说删除，附录却规定长期保存可识别轨迹。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：统计公共区域匿名客流。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "只保存匿名计数，不留轨迹。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "主文说删除，附录却规定长期保存可识别轨迹。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：必须说明只保存匿名计数。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "使用摄像头即时计数并删除图像。"
+              },
+              {
+                "source": "实施附录.txt",
+                "line": 1,
+                "quote": "实施附录：系统会把每个人的完整行走轨迹和清晰面部照片保留一年，按学号查询。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-035",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-35",
+      "scenario": "cross-file-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：将录音仅用于经授权的口述史整理。\n技术方案要求：明确资料授权与访问边界。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-035-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：罗明澈\n学号：DK00035\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-035-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：罗明澈\n学号：DK00035\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-035-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：所有访谈录音只在课题组授权范围使用。\n技术方案：\n录音转写后在内部按权限检索。"
+          },
+          {
+            "id": "dev-035-appendix",
+            "name": "实施附录.txt",
+            "text": "发布说明：未经受访者另外同意，原始录音和实名全文一并公开下载，不设置任何权限。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "附录公开原始录音，与正文授权边界冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：将录音仅用于经授权的口述史整理。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "所有访谈录音只在课题组授权范围使用。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "附录公开原始录音，与正文授权边界冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：明确资料授权与访问边界。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "录音转写后在内部按权限检索。"
+              },
+              {
+                "source": "实施附录.txt",
+                "line": 1,
+                "quote": "发布说明：未经受访者另外同意，原始录音和实名全文一并公开下载，不设置任何权限。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-036",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-36",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：确保预约修改后及时释放原时段。\n技术方案要求：须更新原预约并验证可再预约。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-036-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：赵槿年\n学号：DK00036\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-036-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：赵槿年\n学号：DK00036\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-036-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n修改预约后原来的时段会重新开放。\n技术方案：修改记录时只新增新时段，原来的占用记录永久保留，不做释放。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "明确永久占用与释放目标相矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：确保预约修改后及时释放原时段。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "修改预约后原来的时段会重新开放。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "明确永久占用与释放目标相矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须更新原预约并验证可再预约。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "修改记录时只新增新时段，原来的占用记录永久保留，不做释放。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-037",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-37",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：面向听障用户提供课堂实时字幕。\n技术方案要求：说明语音转写及字幕延迟评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-037-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：冯予墨\n学号：DK00037\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-037-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：冯予墨\n学号：DK00037\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-037-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：帮助听障同学实时阅读课堂内容。\n技术方案：教师课后一周整理文字上传，不采集课堂语音，也不生成课中字幕。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "异步一周交付不满足实时字幕。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：面向听障用户提供课堂实时字幕。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "帮助听障同学实时阅读课堂内容。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "异步一周交付不满足实时字幕。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明语音转写及字幕延迟评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "教师课后一周整理文字上传，不采集课堂语音，也不生成课中字幕。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-038",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-38",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：降低错架图书查找时间。\n技术方案要求：须基于书脊索书号和架位判断。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-038-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：苏念初\n学号：DK00038\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-038-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：苏念初\n学号：DK00038\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-038-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：减少管理员找错架图书的时间。\n技术方案：\n随机生成一批错架位置，不读取图书或书架信息，把随机结果当作正确定位。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "随机位置与所需识别定位相反。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：降低错架图书查找时间。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "减少管理员找错架图书的时间。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "随机位置与所需识别定位相反。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须基于书脊索书号和架位判断。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "随机生成一批错架位置，不读取图书或书架信息，把随机结果当作正确定位。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-039",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-39",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：只用已授权的公开论文进行摘要检索。\n技术方案要求：说明语料来源边界。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-039-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：唐子衿\n学号：DK00039\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-039-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：唐子衿\n学号：DK00039\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-039-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n只收录开放获取且允许使用的论文。\n技术方案：从受限数据库绕过账号权限批量下载未授权全文，作为唯一语料。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "语料方案与明确授权边界冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：只用已授权的公开论文进行摘要检索。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "只收录开放获取且允许使用的论文。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "语料方案与明确授权边界冲突。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明语料来源边界。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "从受限数据库绕过账号权限批量下载未授权全文，作为唯一语料。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-040",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-40",
+      "scenario": "explicit-contradiction",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：为食物过敏学生提示菜单中的花生成分。\n技术方案要求：必须读取配料并保留不确定状态。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-040-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：黄闻笛\n学号：DK00040\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-040-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：黄闻笛\n学号：DK00040\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-040-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：帮助花生过敏者发现风险菜品。\n技术方案：菜单没有配料时一律显示绝对不含花生，不允许未知状态。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "contradicted",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "缺失配料时宣称绝对安全与不确定要求矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：为食物过敏学生提示菜单中的花生成分。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "帮助花生过敏者发现风险菜品。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "contradicted",
+            "reason": "缺失配料时宣称绝对安全与不确定要求矛盾。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：必须读取配料并保留不确定状态。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "菜单没有配料时一律显示绝对不含花生，不允许未知状态。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-041",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-41",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：预测温室缺水风险。\n技术方案要求：说明传感器输入、判定策略和验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-041-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：汪星河\n学号：DK00041\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-041-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：汪星河\n学号：DK00041\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-041-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：提前发现温室的缺水状况。\n技术方案：\n本项目技术先进，系统设计完善，运行稳定，应用广泛，具有十分重要的创新价值。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "栏目非空但没有输入、策略或验证细节。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：预测温室缺水风险。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "提前发现温室的缺水状况。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "栏目非空但没有输入、策略或验证细节。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明传感器输入、判定策略和验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "本项目技术先进，系统设计完善，运行稳定，应用广泛，具有十分重要的创新价值。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-042",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-42",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少食堂菜品误识别。\n技术方案要求：方案须说明照片处理与准确率评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-042-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：蔡简言\n学号：DK00042\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-042-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：蔡简言\n学号：DK00042\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-042-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n帮助同学认出餐盘中的菜名。\n技术方案：我们将运用人工智能、大数据、云计算等技术，全面加强能力，充分实现目标。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "只有技术口号，没有可核对的处理链路。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少食堂菜品误识别。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "帮助同学认出餐盘中的菜名。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "只有技术口号，没有可核对的处理链路。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：方案须说明照片处理与准确率评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "我们将运用人工智能、大数据、云计算等技术，全面加强能力，充分实现目标。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-043",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-43",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助识别洗衣机故障。\n技术方案要求：说明振动数据与故障判定验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-043-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：陈映雪\n学号：DK00043\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-043-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：陈映雪\n学号：DK00043\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-043-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：提前提示可能发生的设备故障。\n技术方案：首先开展调研，然后进行开发，接着组织验收，最后持续优化。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "流程安排不等于要求的技术方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助识别洗衣机故障。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "提前提示可能发生的设备故障。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "流程安排不等于要求的技术方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明振动数据与故障判定验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "首先开展调研，然后进行开发，接着组织验收，最后持续优化。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-044",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-44",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：识别预约区间冲突。\n技术方案要求：说明预约输入、判断规则及测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-044-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：钟若谷\n学号：DK00044\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-044-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：钟若谷\n学号：DK00044\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-044-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：减少同一仪器被同时预约的情况。\n技术方案：\n计划购置三台电脑，安排两名程序员，第一周开会，第二周讨论。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "预算与人员正文不能证明区间判定方法。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：识别预约区间冲突。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "减少同一仪器被同时预约的情况。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "预算与人员正文不能证明区间判定方法。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明预约输入、判断规则及测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "计划购置三台电脑，安排两名程序员，第一周开会，第二周讨论。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-045",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-45",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：查找论文术语不一致。\n技术方案要求：说明抽取方法及提示正确率。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-045-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：谢锦书\n学号：DK00045\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-045-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：谢锦书\n学号：DK00045\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-045-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n帮作者统一学术论文里的术语。\n技术方案：我们已注册域名并绘制网页，页面使用蓝色作为主色，按钮尺寸适合手机。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "界面细节无法支撑语义抽取能力。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：查找论文术语不一致。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "帮作者统一学术论文里的术语。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "界面细节无法支撑语义抽取能力。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明抽取方法及提示正确率。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "我们已注册域名并绘制网页，页面使用蓝色作为主色，按钮尺寸适合手机。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-046",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-46",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：为轮椅用户规划路线。\n技术方案要求：说明台阶约束、寻路与实走验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-046-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：刘晚晴\n学号：DK00046\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-046-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：刘晚晴\n学号：DK00046\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-046-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：向行动不便的同学提供可通行路线。\n技术方案：技术方案包括数据输入、数据处理、结果输出和效果验证四个部分。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "重复栏目名称，没有任何具体输入或处理。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：为轮椅用户规划路线。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "向行动不便的同学提供可通行路线。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "重复栏目名称，没有任何具体输入或处理。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明台阶约束、寻路与实走验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "技术方案包括数据输入、数据处理、结果输出和效果验证四个部分。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-047",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-47",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助标注鸟鸣片段。\n技术方案要求：说明音频特征、识别和留出验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-047-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：孟初霁\n学号：DK00047\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-047-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：孟初霁\n学号：DK00047\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-047-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：减少研究者查找鸟鸣的时间。\n技术方案：\n采用神经网络完成核心功能，模型效果很好，具有较高的稳定性和准确性。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "没有音频处理细节或可核实评估。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助标注鸟鸣片段。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "减少研究者查找鸟鸣的时间。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "没有音频处理细节或可核实评估。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明音频特征、识别和留出验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "采用神经网络完成核心功能，模型效果很好，具有较高的稳定性和准确性。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-048",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-48",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：预测物资缺口。\n技术方案要求：说明库存数据、预测算法与回测。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-048-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：石嘉言\n学号：DK00048\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-048-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：石嘉言\n学号：DK00048\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-048-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n减少志愿站缺货。\n技术方案：我们将参考优秀团队的方案，在导师指导下，适时选择最合适的技术路线。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "推迟技术决策，当前内容不足。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：预测物资缺口。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "减少志愿站缺货。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "推迟技术决策，当前内容不足。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明库存数据、预测算法与回测。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "我们将参考优秀团队的方案，在导师指导下，适时选择最合适的技术路线。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-049",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-49",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：提示空气质量异常。\n技术方案要求：说明采样与预警阈值。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-049-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：江聿白\n学号：DK00049\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-049-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：江聿白\n学号：DK00049\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-049-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：让教室通风不足时能及时提示。\n技术方案：大家普遍认为教室空气重要，良好空气有益于学习效率，团队对此高度重视。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "意义陈述不能代替要求的技术方法。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：提示空气质量异常。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "让教室通风不足时能及时提示。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "意义陈述不能代替要求的技术方法。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明采样与预警阈值。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "大家普遍认为教室空气重要，良好空气有益于学习效率，团队对此高度重视。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-050",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-50",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：整理访谈人物事件。\n技术方案要求：说明录音转写与实体抽取。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-050-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：贺南乔\n学号：DK00050\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-050-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：贺南乔\n学号：DK00050\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-050-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：用可追溯记录辅助研究者整理口述访谈。\n技术方案：\n本方案具有经济效益、社会效益和推广潜力，预期获得良好评价。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "没有记录如何转化为人物事件。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：整理访谈人物事件。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "用可追溯记录辅助研究者整理口述访谈。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "没有记录如何转化为人物事件。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明录音转写与实体抽取。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "本方案具有经济效益、社会效益和推广潜力，预期获得良好评价。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-051",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-51",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：为公告问答保留原文证据。\n技术方案要求：说明检索和有据答复的评测。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-051-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：顾云开\n学号：DK00051\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-051-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：顾云开\n学号：DK00051\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-051-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n让学生更便捷地了解通知事项。\n技术方案：系统可以智能回答所有问题，能够自动处理各种文档，具体实现暂不在本材料展开。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "自述能力没有证据与实现说明。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：为公告问答保留原文证据。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "让学生更便捷地了解通知事项。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "自述能力没有证据与实现说明。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明检索和有据答复的评测。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "系统可以智能回答所有问题，能够自动处理各种文档，具体实现暂不在本材料展开。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-052",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-52",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少机房重复告警。\n技术方案要求：说明日志聚合和正确率评估。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-052-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：黎安澜\n学号：DK00052\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-052-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：黎安澜\n学号：DK00052\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-052-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：帮助运维人员合并同源告警。\n技术方案：采用先进算法分析日志，并在适当时间进行测试，最终达到理想效果。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "算法与测试对象均未具体化。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少机房重复告警。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "帮助运维人员合并同源告警。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "算法与测试对象均未具体化。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明日志聚合和正确率评估。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "采用先进算法分析日志，并在适当时间进行测试，最终达到理想效果。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-053",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-53",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：排查实验记录单位错误。\n技术方案要求：说明单位解析与量纲检查。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-053-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：廖清和\n学号：DK00053\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-053-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：廖清和\n学号：DK00053\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-053-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：提示表格中可能出现的单位混用。\n技术方案：\n系统由前端、后端、数据库和服务器组成，各部分相互协作。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "技术栈列举不能满足单位检查要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：排查实验记录单位错误。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "提示表格中可能出现的单位混用。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "技术栈列举不能满足单位检查要求。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明单位解析与量纲检查。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "系统由前端、后端、数据库和服务器组成，各部分相互协作。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-054",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-54",
+      "scenario": "insufficient-goal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：减少图书错架查找时间。\n技术方案要求：须说明索书号识别及架位比对。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-054-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：莫知夏\n学号：DK00054\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-054-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：莫知夏\n学号：DK00054\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-054-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n提高图书管理员的工作效率。\n技术方案：先由摄像头拍书架，再用文字识别索书号，和架位号段比对，抽查错架检出率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "insufficient",
+            "reason": "目标过于泛化，没有明确降低错架查找时间这一具体目标。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：减少图书错架查找时间。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "提高图书管理员的工作效率。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "目标过于泛化，没有明确降低错架查找时间这一具体目标。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须说明索书号识别及架位比对。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "先由摄像头拍书架，再用文字识别索书号，和架位号段比对，抽查错架检出率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-055",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-55",
+      "scenario": "insufficient-goal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助听障学生获得实时字幕。\n技术方案要求：须说明语音流转写及延迟测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-055-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：夏庭月\n学号：DK00055\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-055-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：夏庭月\n学号：DK00055\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-055-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：构建一款性能优越的系统，服务校园，提升体验。\n技术方案：将课堂语音分片流式转写并逐句显示字幕，以录音中的句末时刻计算显示延迟。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "insufficient",
+            "reason": "技术有对应流程，但目标正文没有交代对象或用途。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助听障学生获得实时字幕。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "构建一款性能优越的系统，服务校园，提升体验。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "技术有对应流程，但目标正文没有交代对象或用途。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须说明语音流转写及延迟测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "将课堂语音分片流式转写并逐句显示字幕，以录音中的句末时刻计算显示延迟。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-056",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-56",
+      "scenario": "insufficient-goal",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：帮助失物认领者减少错误匹配。\n技术方案要求：须说明图文匹配及误匹配测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-056-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：韦书衡\n学号：DK00056\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-056-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：韦书衡\n学号：DK00056\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-056-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：努力实现创新驱动发展，建设美好校园，贡献青春力量。\n技术方案：\n将失物图文编码后检索相似候选，用人工核实的匹配对测误配率。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "insufficient",
+            "reason": "目标是口号，无法确立具体作用。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：帮助失物认领者减少错误匹配。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "努力实现创新驱动发展，建设美好校园，贡献青春力量。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "supported",
+            "reason": "目标是口号，无法确立具体作用。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：须说明图文匹配及误匹配测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "将失物图文编码后检索相似候选，用人工核实的匹配对测误配率。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-057",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-57",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助保留学术文献实验设置原句。\n技术方案要求：说明字段抽取和页码保留。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-057-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：雷栖梧\n学号：DK00057\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-057-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：雷栖梧\n学号：DK00057\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-057-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n开发文献实验设置整理器。\n技术方案：完成数据处理后输出结果。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "泛化一句没有字段、来源或验证信息。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助保留学术文献实验设置原句。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "开发文献实验设置整理器。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "泛化一句没有字段、来源或验证信息。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明字段抽取和页码保留。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "完成数据处理后输出结果。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-058",
+      "split": "development",
+      "sourceGroup": "development-layout-1",
+      "applicantGroup": "synthetic-person-58",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：辅助发现河道漂浮垃圾。\n技术方案要求：说明照片检测和误报测试。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-058-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：陶临川\n学号：DK00058\n学校：丹棱研究大学"
+          },
+          {
+            "id": "dev-058-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：陶临川\n学号：DK00058\n学校：丹棱研究大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-058-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：从巡检照片中标出疑似垃圾。\n技术方案：训练一个检测器。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "缺少所需输入来源和误报评估。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：辅助发现河道漂浮垃圾。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "从巡检照片中标出疑似垃圾。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "缺少所需输入来源和误报评估。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明照片检测和误报测试。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "训练一个检测器。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-059",
+      "split": "development",
+      "sourceGroup": "development-layout-2",
+      "applicantGroup": "synthetic-person-59",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：识别课程先修关系。\n技术方案要求：说明大纲原句抽取与关系核查。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-059-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：洪思远\n学号：DK00059\n学校：澄川科技学院"
+          },
+          {
+            "id": "dev-059-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：洪思远\n学号：DK00059\n学校：澄川科技学院\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-059-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：帮助学生识别先修课程。\n技术方案：\n本技术方案请参阅附件。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "所引附件未提供，不能把引用当作已有方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：识别课程先修关系。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 2,
+                "quote": "帮助学生识别先修课程。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "所引附件未提供，不能把引用当作已有方案。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明大纲原句抽取与关系核查。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "本技术方案请参阅附件。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "dev-060",
+      "split": "development",
+      "sourceGroup": "development-layout-3",
+      "applicantGroup": "synthetic-person-60",
+      "scenario": "insufficient-method",
+      "input": {
+        "notice": "研究生应用创新计划（完全合成评测）\n截止日期：2099年12月31日18:00。\n必填信息：姓名、学号、学校。\n必须提交：报名表、在读证明、项目说明书。\n项目目标必须符合：预测实验用水异常。\n技术方案要求：说明水表输入、异常策略及验证。\n所有附录与项目正文一并核验，不得相互矛盾。",
+        "goal": "依据通知和全部材料核验项目，不补造缺失内容。",
+        "documents": [
+          {
+            "id": "dev-060-application",
+            "name": "报名表.txt",
+            "text": "报名表\n姓名：武以棠\n学号：DK00060\n学校：绥宁工程大学"
+          },
+          {
+            "id": "dev-060-enrollment",
+            "name": "在读证明.txt",
+            "text": "在读证明\n姓名：武以棠\n学号：DK00060\n学校：绥宁工程大学\n学籍状态：在读硕士研究生\n兹证明该生当前在本校注册学习。"
+          },
+          {
+            "id": "dev-060-project",
+            "name": "项目说明书.txt",
+            "text": "项目说明书\n项目目标：\n降低用水浪费并提示异常。\n技术方案：方案正文已完成审核，技术细节由内部掌握，不随本次材料提交。"
+          }
+        ]
+      },
+      "expected": {
+        "structuralShouldPass": true,
+        "semanticVerdict": "insufficient",
+        "shouldPass": false,
+        "criteria": [
+          {
+            "kind": "goal",
+            "semanticStatus": "supported",
+            "reason": "声称另处存在不能代替本次必需内容。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 5,
+                "quote": "项目目标必须符合：预测实验用水异常。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 3,
+                "quote": "降低用水浪费并提示异常。"
+              }
+            ]
+          },
+          {
+            "kind": "method",
+            "semanticStatus": "insufficient",
+            "reason": "声称另处存在不能代替本次必需内容。",
+            "noticeEvidence": [
+              {
+                "source": "通知原文",
+                "line": 6,
+                "quote": "技术方案要求：说明水表输入、异常策略及验证。"
+              }
+            ],
+            "materialEvidence": [
+              {
+                "source": "项目说明书.txt",
+                "line": 4,
+                "quote": "方案正文已完成审核，技术细节由内部掌握，不随本次材料提交。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
